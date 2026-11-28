@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://erikimanaliev.github.io/sitemap.xml
