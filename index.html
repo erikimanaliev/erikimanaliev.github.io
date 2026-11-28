@@ -36,7 +36,8 @@
   "knowsAbout": ["Мировая экономика", "Международные экономические отношения", "Финансовый анализ", "МСФО", "SQL"],
   "knowsLanguage": ["ru", "en"],
   "sameAs": [
-    "https://t.me/erikimanaliev"
+    "https://t.me/erikimanaliev",
+    "https://t.me/mneniyeinvest"
   ]
 }
 </script>
@@ -70,14 +71,14 @@ a{color:inherit}
 .hero{display:grid;grid-template-columns:1.3fr 1fr;column-gap:72px;row-gap:48px;padding:110px 0 72px;border-bottom:1px solid var(--line)}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,7.4vw,96px);line-height:.98;letter-spacing:-.02em}
 .hero h1 em{font-style:italic;color:var(--accent)}
-.hero .latin{margin-top:22px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+.hero .latin{margin-top:40px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
 .hero .name{grid-column:auto}
 .hero .lead{margin-top:0;align-self:start;font-family:var(--serif);font-size:21px;line-height:1.5;max-width:30em}
-.facts{align-self:end;margin-bottom:8px;list-style:none;border-top:2px solid var(--ink)}
+.facts{align-self:end;margin-bottom:8px;list-style:none;border-top:1px solid var(--line)}
 .facts li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
 .facts span{color:var(--ink-2);font-size:13px;padding-top:2px}
 
-.hc{align-self:start;border-top:2px solid var(--ink)}
+.hc{align-self:start;border-top:1px solid var(--line)}
 .hc a{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px;text-decoration:none;color:var(--accent);font-weight:500}
 .hc a:hover{color:var(--ink)}
 .hc span{color:var(--ink-2);font-size:13px;font-weight:400;padding-top:2px}
@@ -92,9 +93,9 @@ a{color:inherit}
 
 /* sections */
 section{padding:84px 0 20px}
-.sec-head{display:grid;grid-template-columns:1fr 2.4fr;gap:40px;margin-bottom:40px;align-items:baseline}
+.sec-head{margin-bottom:36px}
 .sec-head h2{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:-.01em}
-.sec-head p{color:var(--ink-2);max-width:36em}
+.sec-head p{color:var(--ink-2);max-width:40em;margin-top:12px}
 .num{font-family:var(--sans);font-size:13px;color:var(--accent);letter-spacing:.1em;display:block;margin-bottom:8px}
 
 /* featured awards */
@@ -126,6 +127,15 @@ a.row:hover h3{color:var(--accent)}
 .pub a{color:var(--accent);font-size:14px;text-decoration:none;border-bottom:1px solid currentColor}
 .tag{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 
+/* experience */
+.jobs{border-top:2px solid var(--ink)}
+.job{display:grid;grid-template-columns:200px 1fr;gap:32px;padding:26px 0;border-bottom:1px solid var(--line)}
+.job .y{font-size:14px;color:var(--ink-2)}
+.job h3{font-family:var(--serif);font-weight:600;font-size:22px}
+.job .role{font-size:13px;color:var(--accent);margin-top:4px}
+.job p{margin-top:10px;font-size:16px;color:var(--ink-2)}
+.job a{color:var(--accent);font-size:14px;text-decoration:none;border-bottom:1px solid currentColor}
+
 /* projects */
 .projects{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--ink)}
 .proj{padding:30px 32px 34px 0;border-bottom:1px solid var(--line)}
@@ -133,11 +143,13 @@ a.row:hover h3{color:var(--accent)}
 .proj h3{font-family:var(--serif);font-weight:600;font-size:24px}
 .proj .role{font-size:13px;color:var(--accent);margin-top:4px}
 .proj p{margin-top:12px;font-size:16px;color:var(--ink-2)}
+.proj a.plink{text-decoration:none;color:inherit}
+.proj a.plink:hover{color:var(--accent)}
 .proj a.more{color:var(--accent);font-size:14px;text-decoration:none;border-bottom:1px solid currentColor}
 
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink)}
-.skills div{padding:22px 20px 22px 0;border-bottom:1px solid var(--line)}
+.skills div{padding:22px 24px 22px 0;border-bottom:1px solid var(--line)}
 .skills b{font-weight:500;display:block}
 .skills span{font-size:14px;color:var(--ink-2)}
 
@@ -155,6 +167,7 @@ a.row:hover h3{color:var(--accent)}
 .contacts b{font-family:var(--serif);font-weight:400;font-size:22px}
 .contacts a:hover b{color:var(--accent)}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:56px 0 44px;font-size:14px;color:var(--ink-2)}
+.sep{margin:0 14px;font-weight:700;font-size:18px;line-height:1;vertical-align:-1px}
 .fc{display:flex;gap:28px;flex-wrap:wrap}
 .fc a{color:var(--accent);text-decoration:none}
 .fc a:hover{color:var(--ink)}
@@ -163,13 +176,12 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   .hero{grid-template-columns:1fr;gap:40px;padding:56px 0 48px}
   .figures{grid-template-columns:1fr 1fr}
   .figures div{padding-left:0!important;border-right:0;border-bottom:1px solid var(--line)}
-  .sec-head{grid-template-columns:1fr;gap:10px}
   .featured{grid-template-columns:1fr 1fr}
   .row{grid-template-columns:72px 1fr;gap:16px}
   .row img{width:72px;height:54px}
   .row p,.row .go{grid-column:2}
   .row .go{text-align:left}
-  .pub{grid-template-columns:1fr;gap:6px}
+  .pub,.job{grid-template-columns:1fr;gap:6px}
   .projects{grid-template-columns:1fr}
   .proj,.proj:nth-child(even){padding:26px 0;border-left:0}
   .skills{grid-template-columns:1fr 1fr}
@@ -178,6 +190,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   .top nav{display:none}
 }
 </style>
+<!-- Анимации. Чтобы отключить, удали две строки ниже -->
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
 </head>
 <body>
 
@@ -189,8 +204,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
     </div>
     <ul class="facts">
       <li><span>Учёба</span>РУДН им. Патриса Лумумбы, экономический факультет, 2 курс</li>
-      <li><span>Профиль</span>Мировая экономика и МЭО</li>
-      <li><span>Цель</span>Аналитика: банки, финтех, международная торговля</li>
+      <li><span>Профиль</span>Экономико-математическое моделирование</li>
       <li><span>Город</span>Москва</li>
       <li><span>Языки</span>Русский, английский (B2)</li>
     </ul>
@@ -208,9 +222,35 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
     <div><b>13</b><small>дипломов и сертификатов за 2026 год</small></div>
   </div>
 
+  <section id="experience">
+    <div class="sec-head">
+      <div><span class="num">01</span><h2>Опыт</h2></div>
+      <p>Банковская практика и программа «Таланты А7».</p>
+    </div>
+    <div class="jobs">
+      <div class="job">
+        <div class="y">Ноябрь 2026 — сейчас</div>
+        <div>
+          <h3>«Таланты А7»</h3>
+          <div class="role">Координатор и участник программы</div>
+          <p>Прохожу обучение на роль бизнес-аналитика (направление «Финансы»). Параллельно как координатор набираю студентов в программу и провожу с кандидатами собеседования.</p>
+        </div>
+      </div>
+      <div class="job">
+        <div class="y">Октябрь 2026</div>
+        <div>
+          <h3>Альфа-Банк, «Альфа Будущее»</h3>
+          <div class="role">Онлайн-практика «Риск-менеджмент»</div>
+          <p>Финальный кейс: разбор рисков собственного проекта Outstory — неопределённости, источники рисков и меры реагирования.</p>
+          <p><a href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Кейс, PDF</a> · <a href="docs/imanaliev-alfa-risk-management.pdf" target="_blank" rel="noopener">Сертификат, PDF</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="awards">
     <div class="sec-head">
-      <div><span class="num">01</span><h2>Награды</h2></div>
+      <div><span class="num">02</span><h2>Награды</h2></div>
       <p>Конкурсы, олимпиады, кейс-чемпионаты и образовательные программы. Каждый документ можно открыть в PDF.</p>
     </div>
 
@@ -231,7 +271,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
         <div class="thumb"><img src="img/gpb-case-2-mesto.jpg" alt="Сертификат Иманалиева Эрика, 2 место в кейс-чемпионате Газпромбанка" loading="lazy"></div>
         <div class="yr">Октябрь 2026</div>
         <h3>2 место в кейс-чемпионате Газпромбанка</h3>
-        <p>Программа GPB.Internship, кейс по ипотеке</p>
+        <p>Кейс по ипотеке: разработал идею продукта и построил финансовую модель</p>
       </a>
       <a class="card" href="docs/imanaliev-ya-professional-final.pdf" target="_blank" rel="noopener">
         <div class="thumb"><img src="img/ya-professional-final.jpg" alt="Сертификат финалиста олимпиады «Я — профессионал», Иманалиев Эрик Тимурович" loading="lazy"></div>
@@ -272,12 +312,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
         <p>Компания Б1, октябрь–ноябрь 2026</p>
         <span class="go">PDF</span>
       </a>
-      <a class="row" href="docs/imanaliev-alfa-risk-management.pdf" target="_blank" rel="noopener">
-        <img src="img/alfa-risk-management.jpg" alt="Сертификат Альфа-Банка, онлайн-практика «Риск-менеджмент»" loading="lazy">
-        <h3>Онлайн-практика «Риск-менеджмент»</h3>
-        <p>Альфа-Банк, программа «Альфа Будущее», 2026</p>
-        <span class="go">PDF</span>
-      </a>
       <a class="row" href="docs/imanaliev-f5-obnovlenie.pdf" target="_blank" rel="noopener">
         <img src="img/f5-obnovlenie.jpg" alt="Сертификат кейс-чемпионата F5. Обновление" loading="lazy">
         <h3>Кейс-чемпионат «F5. Обновление»</h3>
@@ -301,8 +335,8 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 
   <section id="publications">
     <div class="sec-head">
-      <div><span class="num">02</span><h2>Публикации и доклады</h2></div>
-      <p>Научные интересы: евразийская интеграция и экспорт стран ЕАЭС, валютная структура внешней торговли, ресурсная экономика, экономические причины конфликтов.</p>
+      <div><span class="num">03</span><h2>Публикации и доклады</h2></div>
+      <p>Научные интересы: евразийская интеграция и экспорт стран ЕАЭС, ресурсная экономика, экономические причины конфликтов.</p>
     </div>
     <div class="pubs">
       <div class="pub">
@@ -335,16 +369,8 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
         <div>
           <span class="tag">Доклад</span>
           <h3>Экспортный контроль Китая на редкоземельные металлы: последствия для глобального большинства и Запада</h3>
-          <p>XXVIII Международная научно-практическая конференция «Актуальные проблемы глобальной экономики», РУДН, 13–16 октября 2026 г. Статья готовится к публикации.</p>
+          <p>XXVIII Международная научно-практическая конференция «Актуальные проблемы глобальной экономики», РУДН, 13–16 октября 2026 г. Главный вывод: в период шока импорт постоянных магнитов из Китая у стран Запада сократился почти вдвое, у глобального большинства — на пятую часть. Статья готовится к публикации.</p>
           <p><a href="docs/imanaliev-konferenciya-meo-2026.pdf" target="_blank" rel="noopener">Сертификат участника, PDF</a></p>
-        </div>
-      </div>
-      <div class="pub">
-        <div class="y">В работе</div>
-        <div>
-          <span class="tag">Исследование</span>
-          <h3>Валютная структура расчётов во внешней торговле России</h3>
-          <p>Как менялась доля рубля, юаня и других валют в расчётах по разным географическим зонам с 2019 года. Данные Банка России, панельная регрессия.</p>
         </div>
       </div>
     </div>
@@ -352,7 +378,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 
   <section id="projects">
     <div class="sec-head">
-      <div><span class="num">03</span><h2>Проекты</h2></div>
+      <div><span class="num">04</span><h2>Проекты</h2></div>
       <p>Собственные бизнес-проекты и командная работа.</p>
     </div>
     <div class="projects">
@@ -368,9 +394,14 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
         <p><a class="more" href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Разбор рисков проекта, финальный кейс онлайн-практики Альфа-Банка (PDF)</a></p>
       </div>
       <div class="proj">
-        <h3>Телеграм-канал «Мнение»</h3>
-        <div class="role">Автор</div>
-        <p>Разборы акций и компаний с моим собственным взглядом.</p>
+        <h3>Выход Т-Банка в Кению</h3>
+        <div class="role">Тимлид команды</div>
+        <p>Учебный проект по курсу «Теория и практика международного бизнеса»: B2B white-label SaaS через партнёрство с Equity Group Holdings. Вёл команду, сделал анализ рынка, модель выхода и финансовые расчёты, подготовил презентацию и защищал решение.</p>
+      </div>
+      <div class="proj">
+        <h3><a class="plink" href="https://t.me/mneniyeinvest" target="_blank" rel="noopener">Телеграм-канал «Мнение» ↗</a></h3>
+        <div class="role">Личные заметки и анализ</div>
+        <p>Личный канал, где я записываю свои мысли и разборы акций и компаний. Веду его не ради аудитории, а чтобы учиться: письменный анализ помогает лучше разбираться в рынке.</p>
       </div>
       <div class="proj">
         <h3>LLM-агент для Sber AI Lab</h3>
@@ -382,12 +413,15 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 
   <section id="skills">
     <div class="sec-head">
-      <div><span class="num">04</span><h2>Навыки</h2></div>
+      <div><span class="num">05</span><h2>Навыки</h2></div>
       <p>То, с чем работаю в учёбе и проектах.</p>
     </div>
     <div class="skills">
+      <div><b>Excel (продвинутый)</b><span>ВПР, ИНДЕКС + ПОИСКПОЗ, ПРОСМОТРX, СУММЕСЛИМН, сводные таблицы</span></div>
+      <div><b>Анализ данных</b><span>UN Comtrade, BACI; индексы RCA, HHI, Фингера — Крейнина; корреляционный анализ</span></div>
       <div><b>SQL</b><span>PostgreSQL, курс Яндекс Практикума</span></div>
       <div><b>Финансовые модели</b><span>Бизнес-планы и оценка проектов</span></div>
+      <div><b>PowerPoint и защита решений</b><span>Презентации и выступления на кейс-чемпионатах и конференциях</span></div>
       <div><b>МСФО</b><span>Практический курс Б1</span></div>
       <div><b>Английский B2</b><span>Сертификат, 2026</span></div>
     </div>
@@ -399,7 +433,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
     <h2>In English</h2>
     <div>
       <p>Erik Imanaliev is a second-year student at the Faculty of Economics, RUDN University (Moscow), focusing on the world economy and international economic relations.</p>
-      <p>In 2026 he won a first-degree diploma at the XI International Student Conference “World Economy in the XXI Century”, was a finalist of the Gromyko Young Internationalists Contest of the CIS, took second place in the Gazprombank case championship and reached the final of the “I am a Professional” olympiad in economics. He has a 5.0 GPA and is interested in analytics roles in banking, fintech and international trade.</p>
+      <p>In 2026 he won a first-degree diploma at the XI International Student Conference “World Economy in the XXI Century”, was a finalist of the Gromyko Young Internationalists Contest of the CIS and won its Economics section, took second place in the Gazprombank case championship and reached the final of the “I am a Professional” olympiad in economics. He has a 5.0 GPA.</p>
     </div>
   </div>
 </div>
@@ -410,7 +444,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
       <a href="mailto:erikimanaliev14@gmail.com">erikimanaliev14@gmail.com</a>
       <a href="https://t.me/erikimanaliev" target="_blank" rel="noopener">Telegram: @erikimanaliev</a>
     </div>
-    <div>© 2026 Иманалиев Эрик Тимурович · Imanaliev Erik Timurovich</div>
+    <div>© 2026 Иманалиев Эрик Тимурович<span class="sep">·</span>Imanaliev Erik Timurovich</div>
   </footer>
 </div>
 
