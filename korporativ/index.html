@@ -214,7 +214,7 @@ function prices(h,k){
 }
 function fields(h){
  return {
- "За вечер (6 ч)":prices(h,1)+(h.calc?"<em>Расчёт: "+h.calc+". Точную сумму уточнить.</em>":""),
+ "За вечер (6 ч)":prices(h,1)+(h.calc?"<em>Приблизительная стоимость</em>":""),
  "За час":prices(h,2),
  "Один стол на 40":mark(h.table)+" "+(missing(h.table)?unknown:h.table?"Да":"Нет")+(h.note?". "+h.note:""),
  "Туалеты":mark(toilets(h))+" "+val(h.wcText||h.wc),
