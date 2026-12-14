@@ -232,8 +232,8 @@ const full=h=>val(h.name)+(h.brand?" ("+h.brand+")":"")
 function card(h){
  const p=h.prices?.slice().sort((a,b)=>a[1]-b[1])[0]||[]
  const from=h.prices?.length>1?"от ":""
- return '<article><figure>'+photo(h)+'<span>'+area(h)+'</span><small>'+
- icon("M6 4h15v13H6zM3 8v12h14M6 14l5-5 4 4 2-2 4 4") +photos(h).length+'</small></figure><div class="info">'+
+ return '<article><figure>'+photo(h)+'<span>'+area(h)+'</span>'+(photos(h).length?'<small>'+
+ icon("M6 4h15v13H6zM3 8v12h14M6 14l5-5 4 4 2-2 4 4") +photos(h).length+'</small>':'')+'</figure><div class="info">'+
  '<button class="open" data-open="'+halls.indexOf(h)+'">'+val(h.name)+icon("M5 19L19 5M6 5H19V18")+'</button>'+
  '<small>'+icon("M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0")+'м. '+val(h.metro)+'</small>'+
  '<div class="price"><b>'+from+money(p[1])+'</b><span>за вечер</span><span>· '+from+money(p[2])+'/ч</span></div>'+
