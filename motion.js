@@ -205,6 +205,8 @@
     const open = smooth(.964, .998, p);
     bio.classList.toggle('visible', open > 0);
     bio.style.setProperty('--open', open);
+    // On tall screens the first résumé rows enter with the shorter bio.
+    resume.style.setProperty('--open', open);
     show(introFooter, 1 - smooth(.01, .13, p));
     show(workFooter, smooth(.58, .77, p) * (1 - smooth(.875, .921, p)));
 

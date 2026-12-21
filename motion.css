@@ -7,10 +7,10 @@
   margin-top: -100svh;
   background: linear-gradient(transparent calc(100svh - 1px), var(--night) 0);
 }
-.scroll-scene .bio:not(.visible) { pointer-events: none }
+.scroll-scene .bio:not(.visible), .scroll-scene .bio:not(.visible) + .resume { pointer-events: none }
 .scroll-scene .bio:focus-within .wrap { opacity: 1 }
-.scroll-scene .bio .wrap { opacity: var(--open, 0) }
-.scroll-scene .bio.visible .wrap { transition: opacity .23s ease-out }
+.scroll-scene .bio .wrap, .scroll-scene .resume { opacity: var(--open, 0) }
+.scroll-scene .bio.visible .wrap, .scroll-scene .bio.visible + .resume { transition: opacity .23s ease-out }
 .scroll-scene #works, .scroll-scene .stage h2 {
   position: absolute;
   top: calc(var(--track) * .81);
@@ -93,7 +93,7 @@
   .bar, .showcase, .skip, .to-top, .bio-heading .under { display: none }
   .bio, footer, .en { background: white; color: black; padding: 20px 0; margin: 0 }
   .scroll-scene .bio { margin-top: 0; background: white }
-  .scroll-scene .bio .wrap, .bio *, footer *, .reveal { color: black; opacity: 1; transform: none }
+  .scroll-scene .bio .wrap, .scroll-scene .resume, .bio *, footer *, .reveal { color: black; opacity: 1; transform: none }
   footer { min-height: 0 }
   .resume section { padding-top: 40px }
   .row, .job, .pub, .proj, .card { break-inside: avoid }

@@ -92,13 +92,12 @@ svg { flex-shrink: 0; width: 1.28em; height: 1.28em }
   align-items: center;
 }
 .brand {
-  gap: .28em;
-  font-size: clamp(17px, 1.38vw, 28px);
-  line-height: 1;
-  font-weight: 655;
-  letter-spacing: -.044em;
+  min-height: 44px;
+  font: 400 clamp(22px, 1.68vw, 30px)/1 var(--display);
+  text-transform: none;
+  white-space: nowrap;
+  letter-spacing: -.035em;
 }
-.brand svg { width: 1.68em; height: 1.68em; margin-right: .18em }
 .skills a:hover { text-decoration: underline; text-underline-offset: .3em }
 .controls { gap: 7px }
 .pill {
@@ -225,9 +224,16 @@ summary::-webkit-details-marker { display: none }
 .piece img.broken { padding: 8%; font-size: clamp(12px, 1.3vw, 26px); text-align: left; line-height: 1.2 }
 
 /* Résumé */
-.wrap { width: min(91%, 1600px); margin: 0 auto }
+.wrap, .resume section { width: min(88%, 1120px); margin-inline: auto }
+.bio, .resume, .en, footer {
+  --label: 12px;
+  --gutter: clamp(24px, 3.4vw, 52px);
+  --section: clamp(58px, 5.3vw, 84px);
+  font-size: 16px;
+}
+.resume { position: relative; background: var(--paper) }
 .bio, footer { background: var(--night); color: var(--paper); scroll-margin-top: calc(-1 * var(--bar)) }
-.bio { padding: calc(var(--bar) + 4vw) 0 max(64px, 8vw) }
+.bio { padding: calc(var(--bar) + clamp(16px, 3vh, 36px)) 0 var(--section) }
 .bio-heading h2, .num, .y, .tag, .yr, .role, .go, .contact-list span {
   font-size: var(--label);
   font-weight: 550;
@@ -235,64 +241,66 @@ summary::-webkit-details-marker { display: none }
   letter-spacing: 0;
   line-height: 1.35;
 }
-.lead { font-size: clamp(36px, 4.65vw, 89px); line-height: 1.07; letter-spacing: -.043em; max-width: 22em; margin: .85em 0 1.3em; text-wrap: pretty }
+.lead { font-size: clamp(34px, 3.28vw, 48px); line-height: 1.11; letter-spacing: -.043em; max-width: 24em; margin: .7em 0 1em; text-wrap: balance }
 .profile, .sec-head, .en .wrap, .contact-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4vw;
+  gap: var(--gutter);
 }
 .profile { align-items: start; color: #e4e4e1 }
-.profile p, .en p { font-size: clamp(20px, 1.8vw, 33px); line-height: 1.32; max-width: 26em; letter-spacing: -.039em }
-dl > div { display: grid; grid-template-columns: 27% 1fr; gap: .75em; border-bottom: 1px solid #444; padding: .8em 0 }
+.profile p, .en p { font-size: clamp(18px, 1.45vw, 21px); line-height: 1.4; max-width: 25em; letter-spacing: -.028em }
+dl > div { display: grid; grid-template-columns: 27% 1fr; gap: .75em; border-bottom: 1px solid #444; padding: .6em 0 }
 dl > div:first-child { padding-top: 0 }
 dt { color: #aaa }
-.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3vw; margin-top: max(4.5vw, 54px) }
-.figures > * { border-top: 1px solid #666; padding-top: clamp(20px, 2.2vw, 40px) }
-.figures b { display: block; font: 400 clamp(30px, 3.48vw, 67px)/1.13 var(--display); letter-spacing: -.029em }
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 2.2vw, 34px); margin-top: var(--gutter) }
+.figures > * { border-top: 1px solid #666; padding-top: 18px }
+.figures b { display: block; font: 400 clamp(29px, 2.65vw, 40px)/1.13 var(--display); letter-spacing: -.029em }
 .figures a:hover { border-color: white }
 .figures a:hover b { color: #ddd4bd }
-.figures small { display: block; font-size: .92em; max-width: 18em; margin-top: 1.2em; color: #cbcbc9; line-height: 1.34 }
-.resume section { padding-top: clamp(74px, 9.5vw, 196px); scroll-margin-top: -3vw }
+.figures small { display: block; font-size: .92em; max-width: 18em; margin-top: .75em; color: #cbcbc9; line-height: 1.34 }
+.resume section { padding-top: var(--section); scroll-margin-top: calc(28px - var(--section)) }
+/* Reserve space for the entrance offset on deep links beneath the fixed bar. */
+.resume :is(.card, .proj, .pub)[id] { scroll-margin-top: 32px }
 .cv-link { justify-self: end; align-self: center }
-.sec-head { align-items: end; margin-bottom: clamp(30px, 4vw, 80px) }
-.sec-head > div { display: flex; align-items: flex-start; gap: 1.6vw }
-.sec-head h2, .en h2 { font: 400 clamp(45px, 4.9vw, 94px)/1.07 var(--display); letter-spacing: -.027em }
+.sec-head { align-items: end; margin-bottom: clamp(24px, 2.2vw, 34px) }
+.sec-head > div { display: flex; align-items: flex-start; gap: 18px }
+.sec-head h2, .en h2 { font: 400 clamp(40px, 3.75vw, 54px)/1.07 var(--display); letter-spacing: -.027em }
 .num { margin-top: .55em; font-variant-numeric: tabular-nums }
 .num::before { content: "(" }
 .num::after { content: ")" }
 .sec-head p { color: var(--muted); line-height: 1.37; max-width: 32em }
 .jobs, .pubs, .projects, .skills, .list { border-top: 1px solid var(--ink) }
-.job, .pub, .row, .proj, .skills > div { display: grid; gap: 2vw; border-bottom: 1px solid var(--line); padding: clamp(25px, 2.65vw, 52px) 0 }
-.job, .pub { grid-template-columns: 25% 1fr }
+.job, .pub, .row, .proj, .skills > div { display: grid; gap: clamp(18px, 2vw, 32px); border-bottom: 1px solid var(--line); padding: clamp(21px, 2vw, 30px) 0 }
+.job, .pub { grid-template-columns: 22% 1fr }
 .y, .yr, .tag, .role { color: var(--muted) }
 .y { margin-top: .4em }
 .tag { display: block; margin-bottom: 1em }
-.job h3, .pub h3, .proj h3, .description h3 { font-size: clamp(24px, 2.12vw, 42px); line-height: 1.13; letter-spacing: -.045em; text-wrap: pretty; max-width: 38em }
+.job h3, .pub h3, .proj h3, .description h3 { font-size: clamp(22px, 1.8vw, 26px); line-height: 1.13; letter-spacing: -.045em; text-wrap: pretty; max-width: 38em }
 .role { margin-top: .8em }
-.job p, .pub p, .proj p, .description p { margin-top: 1em; max-width: 60em; color: var(--muted); text-wrap: pretty }
+.job p, .pub p, .proj p, .description p { margin-top: .75em; max-width: 48em; color: var(--muted); text-wrap: pretty }
 p a, .description a { color: var(--ink); text-decoration: underline; text-underline-offset: .23em; text-decoration-thickness: 1px }
-.featured { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5vw }
+.featured { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: min(1.6vw, 24px) }
 .card { display: block; overflow-wrap: anywhere }
 .thumb { aspect-ratio: 4/5; padding: 8%; background: #dededb; display: flex; align-items: center; justify-content: center; overflow: hidden }
 .thumb img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 9px #0001); font-size: .8em }
-.yr { margin: 1.75em 0 .75em; display: flex; justify-content: space-between }
+.yr { margin: 1.25em 0 .65em; display: flex; justify-content: space-between }
 .yr::after { content: 'PDF ↗'; color: var(--ink) }
-.card h3, .row h3 { font-size: clamp(17px, 1.45vw, 26px); line-height: 1.18; letter-spacing: -.04em }
+.card h3, .row h3 { font-size: clamp(17px, 1.42vw, 20px); line-height: 1.18; letter-spacing: -.04em }
 .card p, .row p, .skills span { font-size: .91em; color: var(--muted); line-height: 1.4 }
 .card p { margin-top: .7em }
-.list { margin-top: max(46px, 5vw) }
-.row { grid-template-columns: 68px minmax(0, .95fr) minmax(0, 1fr) 64px; align-items: center; padding: 1em 0 }
-.row img, .ph { width: 68px; height: 62px; object-fit: contain; font-size: 10px }
+.list { margin-top: 36px }
+.row { grid-template-columns: 54px minmax(0, .95fr) minmax(0, 1fr) 56px; align-items: center; padding: .8em 0 }
+.row img, .ph { width: 54px; height: 52px; object-fit: contain; font-size: 10px }
 .ph { display: grid; place-items: center; font-size: 28px }
 .go { gap: .4em; justify-self: end; min-height: 32px }
-.projects { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4vw }
+.projects { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter) }
 .proj { display: block }
 .skills > div {
-  padding: clamp(22px, 2.1vw, 40px) 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(155px,.53fr);
+  padding: 14px 0;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.16fr) minmax(170px,.49fr);
   align-items: center;
 }
-.skills h3 { font-size: clamp(22px, 2.12vw, 40px); letter-spacing: -.044em; line-height: 1.08 }
+.skills h3 { font-size: clamp(20px, 1.62vw, 23px); letter-spacing: -.044em; line-height: 1.08 }
 .skills p { max-width: 39em; color: var(--muted) }
 .skills :is(a, span) { justify-self: end; font-size: .92em }
 .skills a { padding-block: .6em; font-weight: 540 }
@@ -300,19 +308,20 @@ p a, .description a { color: var(--ink); text-decoration: underline; text-underl
 .skills a[target]::after { content: " ↗" }
 #aspekt h3 img { width: 5.4em; height: auto }
 #aspekt h3 { padding-block: .08em }
-.en { margin-top: max(80px, 10vw); background: var(--silver); padding: max(62px, 7vw) 0 }
-.en p + p { margin-top: 1em }
-footer { padding: calc(var(--bar) + 4vw) 0 2vw; min-height: 100svh; display: grid }
+.en { margin-top: var(--section); background: var(--silver); padding: min(5vh, 60px) 0 }
+.en h2 { margin-bottom: .45em }
+.en .wrap > p { font-size: 17px; letter-spacing: -.016em; max-width: 34em; line-height: 1.5 }
+footer { padding: var(--section) 0 22px; display: grid }
 footer .wrap { display: flex; flex-direction: column; justify-content: space-between }
-.foot-head { margin-bottom: 6vw }
-.foot-head h2 { font-size: clamp(60px, 12vw, 220px); font-weight: 425; line-height: .98; letter-spacing: -.071em; margin-left: -.047em }
+.foot-head { margin-bottom: var(--gutter) }
+.foot-head h2 { font-size: clamp(52px, 7vw, 100px); font-weight: 425; line-height: .98; letter-spacing: -.071em; margin-left: -.047em }
 .to-top, .close { justify-content: center; border-radius: 50% }
-.to-top { border: 1px solid #aaa; width: clamp(48px, 6vw, 108px); aspect-ratio: 1 }
+.to-top { border: 1px solid #aaa; width: clamp(46px, 4.5vw, 64px); aspect-ratio: 1 }
 .to-top svg { width: 48%; height: 48%; transform: rotate(180deg) }
-.contact-list a { flex-wrap: wrap; border-top: 1px solid #777; padding: .85em 0; font-size: clamp(20px, 2.55vw, 48px); line-height: 1.1; letter-spacing: -.05em; justify-content: space-between }
+.contact-list a { flex-wrap: wrap; border-top: 1px solid #777; padding: .85em 0; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.1; letter-spacing: -.05em; justify-content: space-between }
 .contact-list span { width: 100%; color: #bbb; margin-bottom: 1.4em }
 .contact-list svg { width: .9em; height: .9em }
-.copyright { padding: 6vw 0 .8em; gap: 10px; font-size: .84em; color: #aaa }
+.copyright { padding: var(--gutter) 0 .8em; gap: 10px; font-size: .84em; color: #aaa }
 
 /* Work reader */
 html:has(dialog[open]) { overflow: hidden }
@@ -340,15 +349,16 @@ dialog::backdrop { background: rgb(0 0 0 / 54%) }
   .showcase { --name-size: 14.6vw }
   .first { right: 51%; bottom: calc(60% + .12em) }
   .last { left: 9.5% }
-  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5vw }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: min(1.6vw, 24px) }
 }
 @media (max-width: 950px) {
   .cv-link { justify-self: start }
-  .wrap { width: auto; margin-inline: var(--edge) }
+  .wrap, .resume section { width: auto; margin-inline: var(--edge) }
   footer .wrap { width: calc(100% - var(--edge) * 2) }
   .featured { grid-template-columns: 1fr 1fr; gap: 38px 3.2vw }
   .card h3 { font-size: 20px }
-  .profile, .sec-head, .en .wrap { grid-template-columns: 1fr; gap: 25px }
+  .profile, .sec-head, .en .wrap { grid-template-columns: 1fr; gap: 20px }
+  .en .wrap > p { max-width: 42em }
   .profile p, .sec-head p, .en p { max-width: 40em }
   .figures { grid-template-columns: 1fr 1fr; gap: 34px 5vw }
   .job, .pub { grid-template-columns: 19% 1fr; gap: 4vw }
@@ -364,30 +374,36 @@ dialog::backdrop { background: rgb(0 0 0 / 54%) }
   :root { --bar: 72px; --label: 11px }
   .pill { min-height: 42px; padding-inline: 1.1em; gap: .6em }
   .controls { gap: 5px }
-  .brand { font-size: 15px }
-  .brand svg { width: 1.7em }
+  .brand { font-size: clamp(18px, 4.7vw, 22px) }
   .first { bottom: calc(60% + .36em) }
   .last { top: calc(40% + .51em) }
   .profession { font-size: clamp(10px, 2.45vw, 13px) }
   .stage-footer { bottom: calc(100% - var(--base) + max(26px, env(safe-area-inset-bottom))) }
   .under { gap: 12px }
   .sec-head > div { gap: 12px }
-  .bio { padding-top: calc(var(--bar) + 18px) }
-  .lead { font-size: clamp(30px, 7.85vw, 44px) }
-  .profile p, .en p { font-size: 18px }
-  dl > div { font-size: 14px; grid-template-columns: 24% 1fr }
-  .figures small { font-size: 14px }
-  .resume section { padding-top: 72px }
-  .sec-head { gap: 20px }
-  .sec-head h2, .en h2 { font-size: clamp(36px, 9.6vw, 54px); overflow-wrap: break-word }
+  .bio { padding: calc(var(--bar) + 6px) 0 34px }
+  .bio .lead { margin: .55em 0 .76em }
+  .profile p, .en .wrap > p { font-size: 16px; letter-spacing: -.015em }
+  .profile { gap: 16px }
+  .lead { font-size: clamp(25px, 6.7vw, 34px) }
+  .en p { font-size: 18px }
+  dl > div { font-size: 14px; grid-template-columns: 6em 1fr; padding: .43em 0 }
+  .figures { gap: 16px; margin-top: 22px }
+  .figures > * { padding-top: 14px }
+  .figures b { font-size: clamp(23px, 6.5vw, 30px) }
+  .figures small { font-size: 14px; margin-top: .5em }
+  .bio, .resume, .en, footer { --label: 11px; --section: 48px }
+  .sec-head { gap: 12px }
+  #skills .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between }
+  .sec-head h2, .en h2 { font-size: clamp(30px, 8.5vw, 40px); overflow-wrap: break-word }
   .job, .pub, .projects, .skills, .contact-list { grid-template-columns: 1fr; gap: 0 }
   .y { margin: 0 0 15px }
   .pub .y { display: inline-block; margin-bottom: 5px }
   .tag { margin-bottom: 12px }
-  .skills > div { display: block }
-  .skills h3 { font-size: 24px }
-  .skills p { margin: .52em 0; font-size: 16px; max-width: 35em }
-  .skills a { display: inline-flex; min-height: 40px; align-items: center }
+  .skills > div { display: block; padding-block: 16px }
+  .skills h3 { font-size: 21px }
+  .skills p { margin: .4em 0; font-size: 16px; max-width: 35em }
+  .skills a { display: inline-flex; min-height: 36px; align-items: center; padding: 0 }
   .card h3 { font-size: 17px }
   .card p, .row p { font-size: 14px }
   .yr { font-size: 10px; flex-wrap: wrap; gap: 6px }
@@ -395,16 +411,14 @@ dialog::backdrop { background: rgb(0 0 0 / 54%) }
   .row img, .ph { width: 40px; height: 55px }
   .go { grid-column: 2; grid-row: auto; justify-self: start; min-height: 24px }
   .go:empty { display: none }
-  .foot-head { margin-bottom: 48px }
+  .foot-head { margin-bottom: 32px }
   .foot-head h2 { font-size: 13vw }
   .contact-list a { font-size: clamp(18px, 5.7vw, 30px) }
-  .copyright { flex-direction: column; align-items: start; padding-block: 60px 24px; gap: 4px }
+  .copyright { flex-direction: column; align-items: start; padding-block: 36px 0; gap: 4px }
 }
 @media (max-width: 435px) {
   .controls .pill { padding-inline: .82em }
   .pill.filled svg { display: none }
-  .brand { font-size: 13px }
-  .brand svg { width: 23px; height: 23px }
 }
 @media (max-width: 369px) {
   :root { --edge: 12px }
