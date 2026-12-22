@@ -9,7 +9,6 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const scaleTo = (a, b, t) => a * Math.pow(b / a, t);
 const smooth = t => t * t * (3 - 2 * t);
-const glide = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const mouse = matchMedia('(hover: hover) and (pointer: fine)');
@@ -291,107 +290,154 @@ lit.scrolled = function () {
   this.words.forEach((word, i) => { word.style.opacity = mix(.14, 1, smooth(clamp((p * (n + 5) - i) / 5))).toFixed(3); });
 };
 
-/* ---------- Дипломы: стопка раскладывается по местам ---------- */
+/* ---------- Дипломы: ширина ряда одна на всех, открытый документ берёт место у соседей ---------- */
 const docs = {
-  section: $('.awards'), stage: $('.stage'), title: $('.stage h2'), hint: $('.hint'), list: $('.docs'), p: 0,
-  items: $$('.docs li').map((li, i) => {
-    const img = $('img', li), note = $('.note', li);
-    if (li.classList.contains('key')) li.append(note);
-    return { li, a: $('a', li), img, note, key: li.classList.contains('key'), ratio: img.getAttribute('width') / img.getAttribute('height'), i };
+  section: $('.awards'), stage: $('.stage'), list: $('.docs'), cap: $('.cap'),
+  at: 0, born: -1, tour: 0, ready: false, own: false, slide: new Spring(0, .5),
+  items: $$('.docs li').map(li => {
+    const img = $('img', li);
+    return {
+      li, img, a: $('a', li), note: $('.note', li),
+      ratio: img.getAttribute('width') / img.getAttribute('height'),
+      wide: new Spring(1, .62), open: new Spring(0, .5)
+    };
   })
 };
-const TILT = [0, -3.4, 2.8, -1.6, 4.4, -5.2, 3.6, -2.6, 5.8, -4.4, 1.4, -6.2, 5, -1, 3.2];
 docs.measure = function () {
-  const W = this.stage.clientWidth, H = innerHeight, small = innerWidth < 900;
-  const m = parseFloat(getComputedStyle(this.stage).paddingLeft), inner = W - 2 * m;
-  const head = this.title.offsetTop + this.title.offsetHeight;
-  const keys = this.items.filter(d => d.key), rest = this.items.filter(d => !d.key);
-  const cols = small ? 2 : 4, lines = small ? 2 : 1, gap = small ? 16 : 24, note = small ? 48 : 50;
-  const col = (inner - gap * (cols - 1)) / cols;
-  const parts = small ? [rest.slice(0, 5), rest.slice(5)] : [rest];
-  const air = small ? 8 : 14;
-  const thin = Math.min(...parts.map(list => (inner - air * (list.length - 1)) / list.reduce((a, d) => a + d.ratio, 0)), small ? 64 : 116);
-  const free = H - head - (small ? 18 : 30) - lines * note - (small ? 14 : 30) - parts.length * (thin + air) - (small ? 14 : 62);
-  const tall = clamp(Math.min(free / lines, col / .708), 90, 460);
-  const top = head + (small ? 18 : 30);
-  /* На телефоне два столбца: тесно - прижаты к краям, свободно - стоят ровными полями. */
-  const wide = tall * .708, spare = inner - wide * 2, side = small && spare > 60 ? spare / 3 : 0;
-  const step = small ? wide + spare - 2 * side : col + gap;
-  keys.forEach((d, i) => {
-    const c = i % cols, r = Math.floor(i / cols);
-    d.h = tall;
-    d.w = tall * d.ratio;
-    d.x = m + side + c * step;
-    d.y = top + r * (tall + note);
-    d.note.style.transform = `translate(${d.x.toFixed(1)}px,${(d.y + tall + (small ? 6 : 12)).toFixed(1)}px)`;
-    d.note.style.width = (small ? step - 8 : Math.min(col, wide + 30)) + 'px';
-  });
-  let y = top + lines * (tall + note) + (small ? 6 : 22);
-  for (const list of parts) {
-    const taken = list.reduce((a, d) => a + d.ratio * thin, 0);
-    const between = Math.min((inner - taken) / (list.length - 1), small ? 40 : 60);
-    let x = m;
-    for (const d of list) {
-      Object.assign(d, { x, y, w: thin * d.ratio, h: thin });
-      x += d.w + between;
-    }
-    y += thin + air;
+  const small = innerWidth < 900, n = this.items.length, W = this.list.clientWidth;
+  this.gap = small ? 3 : 6;
+  this.room = W - this.gap * (n - 1);
+  /* Сколько ширины может занять один документ: соседи сжимаются, но не исчезают. */
+  this.most = small ? this.room - (n - 1) * (innerWidth < 600 ? 5 : 10) : this.room * .52;
+  const view = calm.matches ? innerHeight : this.stage.clientHeight;
+  const H = clamp(Math.min(view - this.list.offsetTop - (small ? 156 : 146), this.most / .707), 120, 760);
+  this.list.style.height = H + 'px';
+  for (const d of this.items) {
+    d.full = H * d.ratio;
+    d.fit = Math.min(1, this.most / d.full);
+    d.a.style.width = d.full + 'px';
   }
-  this.hint.style.bottom = 'auto';
-  this.hint.style.top = y + 6 + 'px';
-  /* Стопка в центре: победа лежит сверху. */
-  const stack = Math.min(H * .6, 600, inner * .92 / .708), cx = W / 2, cy = head + (H - head) / 2;
-  this.items.forEach((d, i) => {
-    const raster = d.key ? 1.1 : 1.7, tilt = TILT[i];
-    d.a.style.width = d.w * raster + 'px';
-    d.a.style.height = d.h * raster + 'px';
-    d.raster = raster;
-    d.li.style.zIndex = 40 - i;
-    d.from = { x: cx + tilt * 2.6, y: cy + Math.abs(tilt) * 1.4, k: (d.ratio > 1 ? stack * .94 / d.w : stack / d.h) * (i ? .985 : 1), tilt };
-  });
+  this.play = W - this.cap.offsetWidth;
+  if (calm.matches && !this.ready) {
+    this.born = 9;
+    this.ready = true;
+    this.say();
+  }
+  this.aim();
+  for (const d of this.items) { d.wide.jump(d.wide.to); d.open.jump(d.open.to); }
+  this.slide.jump(this.slide.to);
+  this.draw();
   this.scrolled();
 };
-docs.scrolled = function () {
-  const top = this.section.offsetTop, y = scrollY, v = innerHeight;
-  if (!calm.matches && (y > top + this.section.offsetHeight || y + v * 1.2 < top)) return;
-  this.enter = calm.matches ? 1 : clamp((y + v - top) / v);
-  this.p = calm.matches ? 1 : clamp((y - top) / Math.max(1, this.section.offsetHeight - v));
-  for (const d of this.items) {
-    const t = glide(clamp((this.p - .03 - d.i * .02) / .56)), r = d.raster;
-    const k = scaleTo(d.from.k, 1, t) * mix(mix(.86, 1, smooth(this.enter)), 1, t);
-    const x = mix(d.from.x, d.x + d.w / 2, t);
-    const yy = mix(d.from.y + (1 - smooth(this.enter)) * v * .1, d.y + d.h / 2, t) - Math.sin(Math.PI * t) * 34;
-    d.a.style.transform = `translate(${(x - d.w * k / 2).toFixed(2)}px,${(yy - d.h * k / 2).toFixed(2)}px) scale(${(k / r).toFixed(4)})` +
-      (t < 1 ? ` translate(${d.w * r / 2}px,${d.h * r / 2}px) rotate(${(d.from.tilt * (1 - t)).toFixed(3)}deg) translate(${-d.w * r / 2}px,${-d.h * r / 2}px)` : '');
-    if (d.key) d.note.style.opacity = smooth(clamp((this.p - .68) / .14)).toFixed(3);
+docs.aim = function () {
+  const { items, at, room, ready } = this, big = ready ? Math.min(items[at].full, this.most) : room / items.length;
+  const share = items.map((d, i) => i === at ? 0 : ready ? 1 + 1.1 * Math.exp((1 - Math.abs(i - at)) / 1.1) : 1);
+  const all = share.reduce((a, b) => a + b, 0);
+  let left = 0;
+  items.forEach((d, i) => {
+    d.wide.to = i === at ? big : (room - big) * share[i] / all;
+    d.open.to = ready && i === at ? 1 : 0;
+    if (i < at) left += d.wide.to + this.gap;
+  });
+  this.slide.to = clamp(left, 0, Math.max(0, this.play));
+};
+docs.say = function () {
+  const { cap } = this, d = this.items[this.at], first = !this.said;
+  const put = () => {
+    $('b', cap).textContent = d.li.dataset.short || $('b', d.note).textContent;
+    $('span', cap).textContent = $('b ~ span', d.note).textContent;
+    cap.style.opacity = 1;
+  };
+  this.said = true;
+  clearTimeout(this.words);
+  if (first || calm.matches) return put();
+  cap.style.opacity = 0;
+  this.words = setTimeout(put, 130);
+};
+docs.turn = function (i, byHand) {
+  if (byHand) this.own = true;
+  if (i === this.at) return;
+  this.at = i;
+  this.aim();
+  if (this.ready) this.say();
+  wake(this);
+};
+/* Пока ряд никто не трогал, четыре главных документа по очереди открываются сами. */
+docs.next = function () {
+  clearTimeout(this.timer);
+  if (this.own || calm.matches || this.tour > 3) return;
+  this.timer = setTimeout(() => {
+    if (!this.own && this.seen && !document.hidden) this.turn(++this.tour % 4);
+    this.next();
+  }, 2600);
+};
+docs.draw = function () {
+  const { items, room, gap, born } = this, sum = items.reduce((a, d) => a + d.wide.x, 0);
+  let x = 0;
+  items.forEach((d, i) => {
+    const w = d.wide.x * room / sum, open = clamp(d.open.x), k = mix(1, d.fit, open);
+    const hidden = (1 - clamp((born - i * .028) / .75)) ** 3, side = Math.max(0, (d.full - w / k) / 2);
+    d.a.style.transform = `translateX(${(x + (w - d.full) / 2).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    d.a.style.clipPath = `inset(${(hidden * 100).toFixed(2)}% ${side.toFixed(2)}px 0 round 4px)`;
+    d.img.style.opacity = open.toFixed(3);
+    d.mid = x + w / 2;
+    x += w + gap;
+  });
+  this.cap.style.transform = `translateX(${this.slide.x.toFixed(1)}px)`;
+};
+docs.step = function (dt) {
+  let busy = false;
+  if (this.born >= 0 && this.born < 1.3) {
+    this.born += dt;
+    busy = true;
+    if (!this.ready && this.born > .75) {
+      this.ready = true;
+      this.aim();
+      this.slide.jump(this.slide.to);
+      this.say();
+      this.next();
+    }
   }
-  const open = this.p > .8;
-  if (open !== this.open) {
-    this.open = open;
-    this.hint.style.opacity = open ? 1 : 0;
-    this.list.classList.toggle('open', open);
+  for (const d of this.items) busy = [d.wide.step(dt), d.open.step(dt)].includes(true) || busy;
+  busy = this.slide.step(dt) || busy;
+  this.draw();
+  return busy;
+};
+docs.scrolled = function () {
+  const top = this.section.offsetTop, v = innerHeight;
+  this.seen = scrollY + v * .4 > top && scrollY < top + this.section.offsetHeight - v * .4;
+  if (this.born < 0 && scrollY + v * .4 > top) {
+    this.born = 0;
+    wake(this);
   }
 };
 {
-  const { hint } = docs, idle = 'Наведите на документ, чтобы узнать, что это. По клику он откроется.';
-  const say = text => { if (hint.textContent !== text) hint.textContent = text; };
-  say(idle);
-  for (const d of docs.items) {
-    const words = $('b', d.note).textContent + '. ' + $('b ~ span', d.note).textContent;
-    d.a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && docs.open) say(words); });
-    d.a.addEventListener('pointerleave', () => say(idle));
-    d.a.addEventListener('dragstart', e => e.preventDefault());
-    d.a.addEventListener('focus', () => {
-      if (!d.a.matches(':focus-visible')) return;
-      say(words);
-      if (!docs.open) scrollToY(docs.section.offsetTop + docs.section.offsetHeight - innerHeight, false);
-    });
-    d.a.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-      event.preventDefault();
-      viewer.show(d);
-    });
-  }
+  const { list, items } = docs;
+  let touch = false, from = null;
+  /* Мышь и палец ведут по ряду целиком: каждому документу своя доля ширины, поэтому ничего не дёргается. */
+  const along = event => {
+    const box = list.getBoundingClientRect();
+    docs.turn(Math.floor(clamp((event.clientX - box.left) / box.width, 0, .9999) * items.length), true);
+  };
+  list.addEventListener('pointerdown', event => { touch = event.pointerType !== 'mouse'; from = event.clientX; });
+  list.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' || (from !== null && Math.abs(event.clientX - from) > 8)) along(event);
+  });
+  for (const type of ['pointerup', 'pointercancel']) list.addEventListener(type, () => { from = null; });
+  list.addEventListener('dragstart', event => event.preventDefault());
+  list.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const hit = items.findIndex(d => d.a === event.target.closest('a')), byKey = event.detail === 0;
+    /* Пальцем: первое касание раскрывает, второе открывает крупно. Попасть в узкий корешок сложно, берём ближайший. */
+    if (touch && !byKey && hit !== docs.at) {
+      const x = event.clientX - list.getBoundingClientRect().left, gap = d => Math.abs(d.mid - x);
+      return docs.turn(items.reduce((best, d, i) => i !== docs.at && (best < 0 || gap(d) < gap(items[best])) ? i : best, -1), true);
+    }
+    docs.own = true;
+    viewer.show(items[byKey && hit >= 0 ? hit : docs.at]);
+  });
+  items.forEach((d, i) => d.a.addEventListener('focus', () => { if (d.a.matches(':focus-visible')) docs.turn(i, true); }));
 }
 
 /* ---------- Документ вырастает из своего места и туда же возвращается ---------- */
@@ -706,7 +752,10 @@ function visit(hash, smoothly, focus = true) {
   const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
   if (!target) return false;
   let top = pageTop(target);
-  if (target.closest('.docs')) top = docs.section.offsetTop + docs.section.offsetHeight - innerHeight;
+  if (target.closest('.docs')) {
+    top = docs.section.offsetTop + innerHeight * .1;
+    docs.turn(docs.items.findIndex(d => d.li === target), true);
+  }
   else if (target.closest('.texts')) top = thread.marks[thread.cards.indexOf(target)] - innerHeight * (innerWidth < 900 ? .62 : .5);
   else if (target.closest('.steps')) top -= innerHeight * (innerWidth < 900 ? .5 : .06);
   else if (target.tagName === 'ARTICLE' || target.id === 'skills') top -= bar.offsetHeight + 40;
