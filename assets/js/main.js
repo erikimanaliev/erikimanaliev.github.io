@@ -1,5 +1,5 @@
 import { glyph, share, stem, METRICS } from './glyphs.js';
-import { YEARS, COUNTRIES, trace, outline, frame as fieldOf } from './chart.js?v=1222c';
+import { YEARS, COUNTRIES, trace, outline, frame as fieldOf } from './chart.js';
 import { DRAWINGS, sample } from './lines.js';
 import Lenis from './lenis.js';
 
