@@ -56,7 +56,9 @@ python -m http.server
 
 После этого сайт откроется по адресу http://localhost:8000
 
-## Лицензии
+## Права и лицензии
+
+© 2026 Эрик Иманалиев. Код, тексты, документы и ролик можно смотреть, а копировать и использовать только с моего разрешения.
 
 Шрифт [Golos Text](https://github.com/googlefonts/golos-text) распространяется по лицензии OFL, библиотека прокрутки [Lenis](https://github.com/darkroomengineering/lenis) по лицензии MIT. Контур Кении взят из открытых данных [Natural Earth](https://www.naturalearthdata.com/).
 
