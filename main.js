@@ -1,5 +1,5 @@
 import { glyph, share, stem, METRICS } from './glyphs.js';
-import { SAMPLES, YEARS, scaleX, scaleY, fitLine, plotMarkup } from './chart.js';
+import { YEARS, COUNTRIES, trace, outline, frame as fieldOf } from './chart.js?v=1222c';
 import { DRAWINGS, sample } from './lines.js';
 import Lenis from './lenis.js';
 
@@ -487,81 +487,152 @@ viewer.hide = function () {
 viewer.box.addEventListener('cancel', event => { event.preventDefault(); viewer.hide(); });
 viewer.box.addEventListener('click', event => { if (!event.target.closest('.about-doc')) viewer.hide(); });
 
-/* ---------- График: одни и те же годы, две страны ---------- */
-const plot = { box: $('.plot svg'), at: -1 };
-plot.box.innerHTML = plotMarkup();
-{
-  const { box } = plot;
-  plot.dots = YEARS.map((year, i) => ({
-    year,
-    dot: $(`[data-year="${year}"]`, box),
-    text: $(`[data-label="${year}"]`, box),
-    x: new Spring(scaleX(0), .85 + i % 5 * .07),
-    y: new Spring(scaleY(0), .85 + i % 4 * .08),
-    on: new Spring(0, .5),
-    named: new Spring(0, .5)
-  }));
-  plot.fit = $('.fit', box);
-  plot.value = $('.r', box);
-  plot.caption = $('.who', box);
-  plot.r = new Spring(0, 1.1);
-  plot.shown = new Spring(0, .7);
-  plot.line = ['x1', 'y1', 'x2', 'y2'].map(() => new Spring(0, 1));
-}
-plot.set = function (at) {
+/* ---------- Исследования: линия идёт за добычей нефти, её толщина это импорт оружия ---------- */
+const flow = {
+  box: $('.flow'), svg: $('.flow svg'), tabs: $$('.tabs button'), tales: $$('.tale p'),
+  value: $('.corr b'), odds: $('.odds'), at: -1, near: -1, born: -1, tour: 0, own: false,
+  r: new Spring(0, .9), lead: new Spring(0, .28), shown: new Spring(0, .35),
+  dots: YEARS.map((_, i) => ({
+    x: new Spring(COUNTRIES[0].x[i], .85), oil: new Spring(COUNTRIES[0].oil[i], .95), arms: new Spring(COUNTRIES[0].arms[i], .95), wait: 0
+  }))
+};
+flow.svg.removeAttribute('viewBox');
+flow.svg.innerHTML = '<path class="floor"/><path class="band"/><path class="oil"/><g class="mark"><circle/><text></text><text></text></g>';
+[flow.floor, flow.band, flow.oil] = $$('path', flow.svg);
+flow.mark = $('.mark', flow.svg);
+flow.words = $$('text', flow.mark);
+flow.years = YEARS.map(year => {
+  const span = document.createElement('span');
+  span.textContent = year;
+  return $('.years').appendChild(span);
+});
+flow.measure = function () {
+  this.W = this.svg.clientWidth;
+  this.H = this.svg.clientHeight;
+  this.small = this.W < 700;
+  this.field = fieldOf(this.H, this.small);
+  const wide = Math.max(...this.years.map(span => span.offsetWidth));
+  this.rim = wide / 2 + (this.W - this.box.clientWidth) / 2 * .35;
+  this.floor.setAttribute('d', `M0 ${this.field.low.toFixed(1)}H${this.W}`);
+  $('circle', this.mark).setAttribute('r', this.small ? 6 : 9);
+  this.draw();
+};
+flow.turn = function (at, byHand) {
+  if (byHand) this.own = true;
   if (at === this.at) return;
-  const first = this.at < 1;
+  const first = this.at < 0, now = COUNTRIES[at];
   this.at = at;
-  const now = SAMPLES[Math.max(1, at)];
-  for (const p of this.dots) {
-    const point = now.points[p.year];
-    if (point) {
-      p.x.to = scaleX(point[0]);
-      p.y.to = scaleY(point[1]);
-      if (at < 1) p.y.to = scaleY(0);
-      if (first && at < 1) p.x.jump(p.x.to);
-    }
-    p.on.to = at > 0 && point ? 1 : 0;
-    p.named.to = at > 0 && now.named.includes(p.year) ? 1 : 0;
-    p.dot.classList.toggle('out', at > 0 && p.year === now.out);
-  }
-  const ends = fitLine(now);
-  this.line.forEach((s, i) => { if (first) s.jump(ends[i]); else s.to = ends[i]; });
-  this.r.to = at > 0 ? now.r : 0;
-  this.shown.to = at > 0 ? 1 : 0;
-  this.caption.textContent = now.name;
+  this.tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === at));
+  this.tales.forEach((p, i) => p.classList.toggle('on', i === at));
+  this.svg.setAttribute('aria-label', now.about);
+  this.odds.textContent = 'p = ' + now.p;
+  if (!first || this.born >= 0) this.r.to = now.r;
+  this.dots.forEach((d, i) => {
+    d.goal = [now.x[i], now.oil[i], now.arms[i]];
+    /* Волна идёт слева направо. */
+    d.wait = first || calm.matches ? 0 : .012 + now.x[i] * .36;
+    if (!d.wait) [d.x.to, d.oil.to, d.arms.to] = d.goal;
+  });
+  if (this.near >= 0) this.point(Math.max(this.near, now.first));
   wake(this);
 };
-plot.step = function (dt) {
-  let live = false;
-  for (const p of this.dots) {
-    for (const s of [p.x, p.y, p.on, p.named]) live = s.step(dt) || live;
-    p.dot.setAttribute('cx', p.x.x.toFixed(2));
-    p.dot.setAttribute('cy', p.y.x.toFixed(2));
-    p.dot.setAttribute('r', (8 * p.on.x).toFixed(2));
-    p.text.setAttribute('x', (p.x.x + 14).toFixed(1));
-    p.text.setAttribute('y', (p.y.x + (p.y.x > scaleY(9) ? -14 : 6)).toFixed(1));
-    p.text.style.opacity = p.named.x.toFixed(2);
+/* Пока график никто не трогал, он один раз сам показывает вторую страну и возвращается. */
+flow.next = function () {
+  clearTimeout(this.timer);
+  if (this.own || calm.matches || this.tour > 1) return;
+  this.timer = setTimeout(() => {
+    if (!this.own && this.seen && !document.hidden) this.turn(++this.tour % 2);
+    this.next();
+  }, 7000);
+};
+flow.point = function (i) {
+  const now = COUNTRIES[this.at];
+  if (i < 0) this.shown.to = 0;
+  else {
+    if (this.shown.x < .02) this.lead.jump(now.x[i]);
+    this.lead.to = now.x[i];
+    this.shown.to = 1;
+    this.words[0].textContent = now.values[i][0] + ' нефть';
+    this.words[1].textContent = now.values[i][1] + ' оружие';
   }
-  for (const s of [...this.line, this.r, this.shown]) live = s.step(dt) || live;
-  const [a, b, c, d] = this.line.map(s => s.x), k = this.shown.x;
-  this.fit.setAttribute('d', `M${a.toFixed(1)} ${b.toFixed(1)}L${mix(a, c, k).toFixed(1)} ${mix(b, d, k).toFixed(1)}`);
-  this.fit.style.opacity = clamp(k * 3).toFixed(2);
-  this.value.textContent = `r = ${this.r.x < -.004 ? '−' : '+'}${Math.abs(this.r.x).toFixed(2).replace('.', ',')}`;
-  this.value.style.opacity = this.caption.style.opacity = k.toFixed(2);
+  this.near = i;
+  this.years.forEach((span, k) => span.classList.toggle('on', k === i));
+  wake(this);
+};
+flow.draw = function () {
+  const { W, H, small, dots, born, field: { most, top, low } } = this;
+  if (!W) return;
+  const x = dots.map(d => d.x.x * W), y = dots.map(d => low - d.oil.x * (low - top)), half = dots.map(d => Math.max(0, d.arms.x) * most);
+  const points = trace(x, y, half), run = 1 - (1 - clamp((born - .1) / 1.9)) ** 3;
+  const { band, line } = born < 0 ? { band: '', line: '' } : run < 1 ? outline(points, mix(-60, W + 80, run), W * .12) : outline(points);
+  this.band.setAttribute('d', band);
+  this.oil.setAttribute('d', line);
+  this.value.textContent = (this.r.x < -.004 ? '−' : '+') + Math.abs(this.r.x).toFixed(2).replace('.', ',');
+  const late = clamp((born - 1.2) / .6), lone = clamp((x[1] - x[0]) / W * 40 - .6);
+  this.years.forEach((span, i) => {
+    const on = i === this.near, kept = !small || on || (YEARS[i] - 2012) % 3 === 0;
+    span.style.transform = `translateX(${clamp(x[i], this.rim, W - this.rim).toFixed(1)}px) translateX(-50%)`;
+    span.style.opacity = (kept ? late * (i ? 1 : lone) : 0).toFixed(2);
+  });
+  const shown = clamp(this.shown.x) * late;
+  this.mark.style.opacity = shown.toFixed(2);
+  if (shown < .01) return;
+  const px = this.lead.x * W;
+  let k = 0;
+  while (k < points.length - 2 && points[k + 1][0] < px) k++;
+  const a = points[k], b = points[k + 1], u = clamp((px - a[0]) / ((b[0] - a[0]) || 1)), py = mix(a[1], b[1], u), h = mix(a[2], b[2], u);
+  const step = small ? 19 : 28, above = py - h - (small ? 16 : 24), base = above - step * 1.8 < 0 ? py + h + step * 2.1 : above;
+  const c = $('circle', this.mark);
+  c.setAttribute('cx', px.toFixed(1));
+  c.setAttribute('cy', py.toFixed(1));
+  this.words.forEach((text, i) => {
+    text.setAttribute('x', clamp(px, 12, W - 12).toFixed(1));
+    text.setAttribute('y', (base - (i ? 0 : step)).toFixed(1));
+    text.setAttribute('text-anchor', px < 110 ? 'start' : px > W - 110 ? 'end' : 'middle');
+  });
+};
+flow.step = function (dt) {
+  let live = false;
+  if (this.born >= 0 && this.born < 2.1) {
+    this.born += dt;
+    live = true;
+  }
+  for (const d of this.dots) {
+    if (d.wait > 0 && (d.wait -= dt) <= 0) [d.x.to, d.oil.to, d.arms.to] = d.goal;
+    live = [d.x.step(dt), d.oil.step(dt), d.arms.step(dt), d.wait > 0].includes(true) || live;
+  }
+  live = [this.r.step(dt), this.lead.step(dt), this.shown.step(dt)].includes(true) || live;
+  this.draw();
   return live;
 };
+flow.scrolled = function () {
+  const box = this.svg.getBoundingClientRect(), v = innerHeight;
+  this.seen = box.top < v * .72 && box.bottom > v * .25;
+  if (this.born >= 0 || box.top > v * .8) return;
+  this.born = calm.matches ? 9 : 0;
+  this.r.to = COUNTRIES[this.at].r;
+  wake(this);
+  this.next();
+};
+flow.turn(0);
+flow.tabs.forEach((tab, i) => tab.addEventListener('click', () => flow.turn(i, true)));
 {
-  const steps = $$('.steps article');
-  plot.scrolled = () => {
-    const small = innerWidth < 900;
-    let at = 0;
-    steps.forEach((step, i) => {
-      const head = step.firstElementChild.getBoundingClientRect().top;
-      if (head < innerHeight * (small ? .86 : .72)) at = i + 1;
-    });
-    plot.set(at);
+  const { svg } = flow;
+  let wait;
+  const aim = event => {
+    const box = svg.getBoundingClientRect(), now = COUNTRIES[flow.at], u = (event.clientX - box.left) / box.width;
+    let best = now.first;
+    now.x.forEach((x, i) => { if (i >= now.first && Math.abs(x - u) < Math.abs(now.x[best] - u)) best = i; });
+    clearTimeout(wait);
+    flow.own = true;
+    if (best !== flow.near) flow.point(best);
   };
+  svg.addEventListener('pointermove', aim);
+  svg.addEventListener('pointerdown', aim);
+  svg.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') flow.point(-1); });
+  for (const type of ['pointerup', 'pointercancel']) {
+    svg.addEventListener(type, event => { if (event.pointerType !== 'mouse') wait = setTimeout(() => flow.point(-1), 1800); });
+  }
 }
 
 /* ---------- Проекты: одна линия перетекает из рисунка в рисунок ---------- */
@@ -704,7 +775,7 @@ for (const type of ['pointerleave', 'pointercancel']) {
     const link = event.target.closest?.('a[href^="mailto:"]');
     if (!link || !navigator.clipboard) return;
     navigator.clipboard.writeText(link.href.replace('mailto:', '')).then(() => {
-      toast.textContent = 'Почта скопирована, erikimanaliev14@gmail.com';
+      toast.textContent = 'Почта скопирована';
       toast.classList.add('in');
       clearTimeout(wait);
       wait = setTimeout(() => toast.classList.remove('in'), 3600);
@@ -757,7 +828,6 @@ function visit(hash, smoothly, focus = true) {
     docs.turn(docs.items.findIndex(d => d.li === target), true);
   }
   else if (target.closest('.texts')) top = thread.marks[thread.cards.indexOf(target)] - innerHeight * (innerWidth < 900 ? .62 : .5);
-  else if (target.closest('.steps')) top -= innerHeight * (innerWidth < 900 ? .5 : .06);
   else if (target.tagName === 'ARTICLE' || target.id === 'skills') top -= bar.offsetHeight + 40;
   else if (target.id === 'about') top -= innerHeight * .04;
   else if (target.id !== 'top' && target.id !== 'awards') top += parseFloat(getComputedStyle(target).paddingTop) - bar.offsetHeight - 40;
@@ -776,13 +846,13 @@ document.addEventListener('click', event => {
 });
 
 /* ---------- Запуск ---------- */
-const scenes = [ground, docs, thread, write, places, name];
+const scenes = [ground, docs, flow, thread, write, places, name];
 const measure = () => { scenes.forEach(s => s.measure()); scrolled(); };
 const scrolled = () => {
   ground.scrolled();
   lit.scrolled();
   docs.scrolled();
-  plot.scrolled();
+  flow.scrolled();
   thread.scrolled();
   write.scrolled();
   places.scrolled();

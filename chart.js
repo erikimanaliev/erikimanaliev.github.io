@@ -11,54 +11,76 @@ const SOUTH = {
   2016: [137, 8], 2017: [147, 0], 2018: [144, 0], 2019: [172, 0], 2020: [165, 0],
   2021: [153, 8], 2022: [141, 10], 2023: [148, 0], 2024: [86, 0]
 };
-
-export const SAMPLES = {
-  1: { name: 'Судан, 2012-2024', points: SUDAN, r: .76, named: [2013, 2016, 2024], from: 43.7, to: 131 },
-  2: { name: 'Судан без 2024 года', points: SUDAN, r: .85, named: [2024], out: 2024, from: 54.5, to: 129 },
-  3: { name: 'Южный Судан, 2011-2024', points: SOUTH, r: -.49, named: [2011, 2014, 2024], from: 0, to: 176 }
-};
 export const YEARS = Object.keys(SOUTH).map(Number);
-export const FRAME = { left: 58, right: 704, top: 26, bottom: 494, maxX: 180, maxY: 160 };
-export const scaleX = v => FRAME.left + v / FRAME.maxX * (FRAME.right - FRAME.left);
-export const scaleY = v => FRAME.bottom - v / FRAME.maxY * (FRAME.bottom - FRAME.top);
+const MOST = [180, 160];
 
-/* Линия тренда по методу наименьших квадратов. */
-export function regression(points) {
-  const list = Object.values(points), n = list.length;
-  const mx = list.reduce((a, p) => a + p[0], 0) / n, my = list.reduce((a, p) => a + p[1], 0) / n;
-  let xy = 0, xx = 0, yy = 0;
-  for (const [x, y] of list) {
-    xy += (x - mx) * (y - my);
-    xx += (x - mx) ** 2;
-    yy += (y - my) ** 2;
+/* Место каждого года на экране: первый год у левого края, последний у правого.
+   В Судане выборка начинается с 2012 года, поэтому 2011-й лежит под ним и не показан. */
+const country = (data, rest) => {
+  const first = Math.min(...Object.keys(data)), last = 2024, own = year => data[Math.max(year, first)];
+  return {
+    ...rest, first: YEARS.indexOf(first),
+    x: YEARS.map(year => Math.max(0, year - first) / (last - first)),
+    oil: YEARS.map(year => own(year)[0] / MOST[0]),
+    arms: YEARS.map(year => own(year)[1] / MOST[1]),
+    values: YEARS.map(own)
+  };
+};
+export const COUNTRIES = [
+  country(SUDAN, { r: .76, p: '0,003', about: 'Судан, 2012-2024 годы. Добыча нефти снизилась со 103 до 38 тысяч баррелей в сутки, импорт оружия со 119 до 50 единиц TIV, в 2020 и 2021 годах он был нулевым. Коэффициент корреляции плюс 0,76.' }),
+  country(SOUTH, { r: -.49, p: '0,076', about: 'Южный Судан, 2011-2024 годы. Добыча нефти выросла до 172 тысяч баррелей в сутки в 2019 году, импорт оружия с 2017 по 2020 год был нулевым. Коэффициент корреляции минус 0,49.' })
+];
+
+/* Монотонная кривая: проходит через каждый год и не проваливается ниже нуля. */
+function slopes(x, y) {
+  const d = y.slice(1).map((v, i) => x[i + 1] - x[i] > .5 ? (v - y[i]) / (x[i + 1] - x[i]) : null);
+  return y.map((_, i) => {
+    const a = d[i - 1] ?? null, b = d[i] ?? null;
+    if (a === null) return b ?? 0;
+    if (b === null) return a;
+    return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  });
+}
+/* Точки линии: место, высота, половина толщины. Крайние лежат за экраном, чтобы срез не был виден. */
+export function trace(x, y, half, parts = 14) {
+  const my = slopes(x, y), mh = slopes(x, half), end = x.length - 1, out = [];
+  const point = (px, py, h) => out.push([px, py, Math.max(0, h)]);
+  point(x[0] - 60, y[0] - my[0] * 60, half[0] - mh[0] * 60);
+  for (let i = 0; i < end; i++) {
+    const w = x[i + 1] - x[i];
+    if (w < .5) continue;
+    for (let k = 0; k < parts; k++) {
+      const u = k / parts, a = 2 * u ** 3 - 3 * u * u + 1, b = u ** 3 - 2 * u * u + u, c = 3 * u * u - 2 * u ** 3, d = u ** 3 - u * u;
+      point(x[i] + w * u, a * y[i] + b * w * my[i] + c * y[i + 1] + d * w * my[i + 1], a * half[i] + b * w * mh[i] + c * half[i + 1] + d * w * mh[i + 1]);
+    }
   }
-  const slope = xy / xx;
-  return { slope, start: my - slope * mx, r: xy / Math.sqrt(xx * yy) };
+  point(x[end], y[end], half[end]);
+  point(x[end] + 60, y[end] + my[end] * 60, half[end] + mh[end] * 60);
+  return out;
 }
-export function fitLine({ points, out, from, to }) {
-  const kept = Object.fromEntries(Object.entries(points).filter(([year]) => +year !== out));
-  const { slope, start } = regression(kept);
-  return [scaleX(from), scaleY(start + slope * from), scaleX(to), scaleY(start + slope * to)];
+/* Лента и линия до отметки till, у бегущего конца лента сходит на нет. */
+export function outline(points, till = Infinity, taper = 1) {
+  const list = points.filter(p => p[0] <= till);
+  if (list.length < 2) return { band: '', line: '' };
+  const up = [], down = [];
+  list.forEach((p, i) => {
+    const a = list[Math.max(0, i - 1)], b = list[Math.min(list.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    const h = p[2] * (till === Infinity ? 1 : 1 - (1 - Math.min(1, (till - p[0]) / taper)) ** 3);
+    up.push(`${(p[0] - dy / l * h).toFixed(1)} ${(p[1] + dx / l * h).toFixed(1)}`);
+    down.push(`${(p[0] + dy / l * h).toFixed(1)} ${(p[1] - dx / l * h).toFixed(1)}`);
+  });
+  return { band: `M${up.join('L')}L${down.reverse().join('L')}Z`, line: 'M' + list.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L') };
+}
+/* Поля ленты внутри рисунка высотой H. */
+export function frame(H, small) {
+  const most = small ? 34 : Math.min(74, H * .15);
+  return { most, top: most + (small ? 6 : 10), low: H - most * .55 - 8 };
 }
 
-/* Без сценариев страница показывает готовый график по Судану. */
-export function plotMarkup(still = false) {
-  const { left, right, top, bottom } = FRAME;
-  const ghosts = [SUDAN, SOUTH].flatMap(set => Object.values(set))
-    .map(([x, y]) => `<circle class="ghost" cx="${scaleX(x).toFixed(1)}" cy="${scaleY(y).toFixed(1)}" r="7"/>`).join('');
-  const ticksX = [0, 50, 100, 150].map(v => `<text x="${scaleX(v).toFixed(1)}" y="${bottom + 26}" text-anchor="middle">${v}</text>`).join('');
-  const ticksY = [50, 100, 150].map(v => `<text x="${left - 12}" y="${(scaleY(v) + 5).toFixed(1)}" text-anchor="end">${v}</text>`).join('');
-  const dots = YEARS.map(year => {
-    const p = SUDAN[year] || [0, 0];
-    const named = SAMPLES[1].named.includes(year);
-    return `<circle class="dot" data-year="${year}" cx="${scaleX(p[0]).toFixed(1)}" cy="${scaleY(p[1]).toFixed(1)}" r="${still && SUDAN[year] ? 9 : 0}"/>` +
-      `<text class="yr" data-label="${year}" x="${(scaleX(p[0]) + 14).toFixed(1)}" y="${(scaleY(p[1]) + 5).toFixed(1)}" style="opacity:${still && named ? 1 : 0}">${year}</text>`;
-  }).join('');
-  const [a, b, c, d] = fitLine(SAMPLES[1]).map(v => v.toFixed(1));
-  return `<path class="axis" d="M${left} ${top}V${bottom}H${right}"/>${ticksX}${ticksY}` +
-    `<text x="${right}" y="${bottom + 50}" text-anchor="end">Добыча нефти, тыс. баррелей в сутки</text>` +
-    `<text x="${left + 12}" y="${top + 8}">Импорт оружия, TIV</text>` +
-    ghosts + `<path class="fit" d="M${a} ${b}L${c} ${d}" style="opacity:${still ? 1 : 0}"/>` + dots +
-    `<text class="r" x="${left + 12}" y="${top + 62}" style="opacity:${still ? 1 : 0}">r = +0,76</text>` +
-    `<text class="who" x="${left + 13}" y="${top + 88}" style="opacity:${still ? 1 : 0}">${SAMPLES[1].name}</text>`;
+/* Без сценариев страница показывает готовую ленту по Судану. */
+export function stillFlow(W = 1600, H = 480) {
+  const { most, top, low } = frame(H), [c] = COUNTRIES;
+  const { band, line } = outline(trace(c.x.map(v => v * W), c.oil.map(v => low - v * (low - top)), c.arms.map(v => v * most)));
+  return `<path class="floor" d="M0 ${low}H${W}"/><path class="band" d="${band}"/><path class="oil" d="${line}"/>`;
 }

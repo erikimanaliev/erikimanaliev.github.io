@@ -154,27 +154,35 @@ html:not(.js) .docs img { height: auto; margin-bottom: 12px }
 
 /* Исследования */
 .research { padding-block: 24vh 8vh }
-.story { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); margin-top: 6vh }
-.steps { grid-column: 1 / 6 }
-.steps article { display: grid; gap: 1em; align-content: center }
-.js .steps article { min-height: 88vh }
-.js .steps article:first-child { min-height: 70vh; align-content: start; padding-top: 14vh }
-.steps p { max-width: 27em; color: var(--soft) }
-.steps .stat { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums }
-.plot { grid-column: 7 / 13 }
-.js .plot { position: sticky; top: calc(50vh - min(21vw, 38vh)); height: max-content }
-.plot svg { width: 100%; max-height: 72vh; overflow: visible }
-.plot text { font-family: inherit; font-size: 17px; fill: var(--soft); font-variant-numeric: tabular-nums }
-.plot .r { font-size: 50px; font-weight: 500; letter-spacing: -.035em; fill: var(--fg) }
-.plot .who { fill: var(--fg) }
-.plot .axis { stroke: var(--fg); stroke-width: 1.5; fill: none; opacity: .3 }
-.plot .ghost { fill: var(--fg); opacity: .11 }
-.plot .dot { fill: var(--fg); stroke: var(--accent); stroke-width: 0; transition: fill .4s ease, stroke-width .4s ease }
-.plot .out { fill: var(--bg); stroke-width: 3.5 }
-.plot .fit { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; fill: none }
-.plot .yr { fill: var(--fg) }
-figcaption { font-size: 15px; line-height: 1.45; color: var(--soft); margin-top: 18px; max-width: 34em }
-.cite { max-width: 44em; margin-top: 6vh; font-size: 16px; color: var(--soft) }
+.study { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(30px, 5vw, 100px) }
+.study h2 { font-size: clamp(31px, 4vw, 66px) }
+.tabs { grid-column: 1; display: flex; gap: clamp(18px, 1.8vw, 34px); margin-top: clamp(12px, 2vh, 22px) }
+.tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soft); font: inherit; font-size: clamp(18px, 1.5vw, 28px); font-weight: 500; letter-spacing: -.02em; cursor: pointer; transition: color .3s ease, border-color .3s ease }
+.tabs [aria-pressed="true"] { color: var(--fg); border-color: var(--accent) }
+html:not(.js) .tabs, .js .where { display: none }
+.tale { grid-column: 1; margin-top: 14px; max-width: 47em; color: var(--soft) }
+.js .tale { display: grid; align-items: start }
+.js .tale p { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .18s ease, transform .5s var(--out), visibility 0s .18s }
+.js .tale .on { opacity: 1; visibility: visible; transform: none; transition: opacity .45s ease .14s, transform .7s var(--out) .14s }
+.corr { grid-column: 2; grid-row: 1 / span 4; justify-self: end; text-align: right; font-size: 16px; line-height: 1.4; color: var(--soft) }
+.corr b { display: block; margin-bottom: .1em; font-size: clamp(46px, 8.6vw, 160px); line-height: .9; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--fg) }
+.corr span { display: block }
+.flow { grid-column: 1 / -1; min-width: 0 }
+.flow svg, .years { width: calc(100% + 2 * var(--m)); margin-inline: calc(-1 * var(--m)) }
+.flow svg { display: block; height: clamp(270px, calc(100svh - 420px), 580px); overflow: hidden; touch-action: pan-y; cursor: crosshair }
+.flow .floor { stroke: var(--fg); stroke-width: 1.5; opacity: .13; vector-effect: non-scaling-stroke }
+.flow .band { fill: var(--accent) }
+.flow .oil { fill: none; stroke: var(--fg); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke }
+.flow .mark { pointer-events: none }
+.flow .mark circle { fill: var(--bg); stroke: var(--fg); stroke-width: 4.5 }
+.flow .mark text { font-size: 23px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; fill: var(--fg) }
+.flow .mark text + text { fill: #d5330a }
+.years { position: relative; height: 34px; font-size: 16px; color: var(--soft); font-variant-numeric: tabular-nums }
+.years span { position: absolute; left: 0; top: 8px; line-height: 1.3 }
+html:not(.js) .years { display: none }
+.years .on { color: var(--fg); font-weight: 600 }
+figcaption { font-size: 15px; line-height: 1.45; color: var(--soft); margin-top: 26px; max-width: 47em }
+.cite { max-width: 47em; margin-top: 16px; font-size: 16px; color: var(--soft) }
 .cite .link { color: var(--fg); white-space: nowrap }
 .works { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px clamp(28px, 4vw, 72px); margin-top: 18vh }
 .works article { display: grid; gap: 14px; align-content: start }
@@ -218,8 +226,10 @@ html:not(.js) .thread { display: none }
 .contacts { padding: 22vh var(--m) 30px }
 .write { display: block; padding-block: 10px }
 .write svg { width: 100%; height: clamp(130px, 24vw, 420px) }
-.ways { display: flex; flex-wrap: wrap; gap: 16px clamp(28px, 5vw, 84px); margin-top: clamp(40px, 5vw, 80px); font-size: clamp(20px, 1.9vw, 30px); letter-spacing: -.02em }
-.ways .link + .link { margin-left: 0 }
+.ways { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 26px 40px; margin-top: clamp(36px, 4.4vw, 72px); padding: 0; list-style: none }
+.ways a { display: block; color: inherit; text-decoration: none }
+.ways span { display: block; margin-bottom: 6px; font-size: 16px; color: var(--soft) }
+.ways b { font-size: clamp(20px, 1.9vw, 32px); line-height: 1.2; letter-spacing: -.025em; padding-bottom: .12em; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat }
 .sign { margin-top: 14vh; font-size: 15px; color: var(--soft); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px }
 
 /* Просмотр документа */
@@ -266,10 +276,11 @@ html:has(dialog[open]) { overflow: hidden }
 @media (hover: hover) and (pointer: fine) {
   .bar a { transition: color .25s ease }
   .bar a:hover, .open-menu:hover { color: var(--accent) }
-  .link { transition: background-size .45s var(--out) }
-  .link:hover { background-size: 0 1.5px; background-position: 100% 100% }
+  .link, .ways b { transition: background-size .45s var(--out) }
+  .link:hover, .ways a:hover b { background-size: 0 1.5px; background-position: 100% 100% }
+  .tabs button:hover { color: var(--fg) }
 }
-.link:active, .bar a:active, .menu a:active { opacity: .55 }
+.link:active, .ways a:active, .tabs button:active, .bar a:active, .menu a:active { opacity: .55 }
 
 @media (max-width: 899px) {
   :root { --bar: 60px }
@@ -287,23 +298,30 @@ html:has(dialog[open]) { overflow: hidden }
   .stage h2 { font-size: clamp(23px, 6.9vw, 46px); padding-top: calc(var(--bar) + 10px) }
   .js .cap { margin-top: 18px; white-space: normal }
   .research { padding-block: 18vh 8vh }
-  .story, .scene { display: flex; flex-direction: column; margin-top: 3vh }
-  .steps, .texts { order: 2 }
-  .js .plot, .thread { order: 1; position: sticky; top: calc(var(--bar) - 1px); z-index: 2; background: var(--bg); margin-inline: calc(-1 * var(--m)); padding: 6px var(--m) 14px }
-  .plot svg { max-height: 42svh }
-  .plot text { font-size: 23px }
-  .plot .r { font-size: 58px; transform: translateY(15px) }
-  .plot .who { transform: translateY(24px) }
-  figcaption { font-size: 13px; margin-top: 10px }
-  .js .plot::after, .thread::after { content: ""; position: absolute; inset: 100% 0 auto; height: 30px; background: linear-gradient(var(--bg), transparent); pointer-events: none }
+  .scene { display: flex; flex-direction: column; margin-top: 3vh }
+  .texts { order: 2 }
+  .thread { order: 1; position: sticky; top: calc(var(--bar) - 1px); z-index: 2; background: var(--bg); margin-inline: calc(-1 * var(--m)); padding: 6px var(--m) 14px }
+  .study { column-gap: 16px }
+  .tabs { gap: 16px }
+  .tabs button { font-size: 17px }
+  .tale { grid-column: 1 / -1; font-size: 16px }
+  .corr { grid-row: 1 / span 3; font-size: 12px; line-height: 1.3 }
+  .corr span { max-width: 9.5em; margin-left: auto }
+  .flow svg { height: clamp(240px, 42svh, 420px); margin-top: 8px }
+  .flow .oil { stroke-width: 3.5 }
+  .flow .mark circle { stroke-width: 3 }
+  .flow .mark text { font-size: 16px }
+  .years { font-size: 13px; height: 28px }
+  figcaption { font-size: 13px; margin-top: 18px }
+  .thread::after { content: ""; position: absolute; inset: 100% 0 auto; height: 30px; background: linear-gradient(var(--bg), transparent); pointer-events: none }
   .thread svg { max-height: 36svh }
   .thread path { stroke-width: 6 }
-  .js .steps article, .js .steps article:first-child { min-height: 58svh; align-content: start; padding-top: 30px }
   .js .texts article, .js .texts article:first-child { min-height: 64svh; align-content: start; padding-top: 26px }
   .works, .life, .english { grid-template-columns: 1fr }
   .works { margin-top: 10vh }
   .life { padding-block: 12vh 8vh }
   .contacts { padding-top: 16vh }
+  .ways { grid-template-columns: 1fr }
 }
 @media (max-width: 520px) {
   .life dl div { grid-template-columns: 1fr; gap: 2px }
