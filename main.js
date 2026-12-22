@@ -1,0 +1,763 @@
+import { glyph, share, stem, METRICS } from './glyphs.js';
+import { SAMPLES, YEARS, scaleX, scaleY, fitLine, plotMarkup } from './chart.js';
+import { DRAWINGS, sample } from './lines.js';
+import Lenis from './lenis.js';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const scaleTo = (a, b, t) => a * Math.pow(b / a, t);
+const smooth = t => t * t * (3 - 2 * t);
+const glide = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+const SVG = 'http://www.w3.org/2000/svg';
+const pageTop = node => node.getBoundingClientRect().top + scrollY;
+
+/* ---------- Пружина: продолжает движение с текущей скоростью, её можно перебить в любой момент ---------- */
+class Spring {
+  constructor(x = 0, response = .5) {
+    this.x = this.to = x;
+    this.v = 0;
+    this.w = 2 * Math.PI / response;
+  }
+  jump(x) { this.x = this.to = x; this.v = 0; }
+  step(dt) {
+    const d = this.x - this.to;
+    if (calm.matches || (Math.abs(d) < 1e-4 && Math.abs(this.v) < 1e-3)) {
+      this.jump(this.to);
+      return false;
+    }
+    const c = this.v + this.w * d, e = Math.exp(-this.w * dt);
+    this.x = this.to + (d + c * dt) * e;
+    this.v = (this.v - this.w * c * dt) * e;
+    return true;
+  }
+}
+
+/* Один общий кадр на всю страницу. Когда всё остановилось, он тоже останавливается. */
+const running = new Set();
+let frame = 0, last = 0;
+function tick(now) {
+  const dt = clamp((now - last) / 1000, .001, .04);
+  last = now;
+  frame = 0;
+  for (const scene of [...running]) if (!scene.step(dt, now)) running.delete(scene);
+  if (running.size) frame = requestAnimationFrame(tick);
+}
+function wake(scene) {
+  running.add(scene);
+  if (!frame) {
+    last = performance.now() - 16;
+    frame = requestAnimationFrame(tick);
+  }
+}
+
+/* ---------- Мягкая прокрутка колесом ---------- */
+const scroller = { lenis: null, idle: 0 };
+if (mouse.matches && !calm.matches) {
+  scroller.lenis = new Lenis({ lerp: .1, wheelMultiplier: 1, prevent: node => node.closest?.('dialog') });
+  addEventListener('wheel', () => { scroller.idle = 0; wake(scroller); }, { passive: true });
+}
+scroller.step = function (dt, now) {
+  this.lenis.raf(now);
+  this.idle = this.lenis.isScrolling ? 0 : this.idle + 1;
+  return this.idle < 20;
+};
+function scrollToY(top, smoothly = true) {
+  if (scroller.lenis && smoothly) {
+    scroller.idle = 0;
+    scroller.lenis.scrollTo(top, { duration: 1.3, easing: t => 1 - (1 - t) ** 4, force: true });
+    wake(scroller);
+  } else {
+    scrollTo({ top, behavior: smoothly && !calm.matches ? 'smooth' : 'instant' });
+  }
+}
+
+/* ---------- Цвета: белое перетекает в чёрное вместе с прокруткой ---------- */
+const tone = {};
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const blend = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t)));
+const css = color => `rgb(${color.join(' ')})`;
+const hsl = ([r, g, b]) => {
+  const max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255, l = (max + min) / 2, d = max - min;
+  if (!d) return [0, 0, l];
+  const h = max === r / 255 ? ((g - b) / 255 / d + 6) % 6 : max === g / 255 ? (b - r) / 255 / d + 2 : (r - g) / 255 / d + 4;
+  return [h * 60, d / (1 - Math.abs(2 * l - 1)), l];
+};
+/* Разогрев буквы: сразу чистый тон акцента, меняется только светлота. */
+const heatUp = (base, accent, t) => {
+  const [, , from] = hsl(base), [h, s, to] = hsl(accent);
+  return `hsl(${h.toFixed(0)} ${(s * Math.min(1, t * 4) * 100).toFixed(1)}% ${(mix(from, to, t) * 100).toFixed(1)}%)`;
+};
+const ground = { k: -1, zones: [] };
+ground.read = function () {
+  const style = getComputedStyle(root);
+  for (const name of ['paper', 'ink', 'mut', 'night', 'on-night', 'mut-night', 'accent']) {
+    tone[name] = rgb(style.getPropertyValue('--' + name).trim());
+  }
+  this.k = -1;
+};
+ground.measure = function () {
+  this.read();
+  this.zones = $$('[data-ground]').map(node => {
+    const top = pageTop(node);
+    return [top, top + node.offsetHeight, node.tagName === 'FOOTER'];
+  });
+  this.scrolled();
+};
+ground.scrolled = function () {
+  const y = scrollY, v = innerHeight;
+  let k = 0;
+  for (const [a, b, end] of this.zones) {
+    const enter = smooth(clamp((y + v * .8 - a) / (v * .5)));
+    const leave = end ? 0 : smooth(clamp((y + v * .96 - b) / (v * .5)));
+    k = Math.max(k, enter * (1 - leave));
+  }
+  if (Math.abs(k - this.k) < .002) return;
+  this.k = k;
+  const text = smooth(clamp((k - .32) / .3));
+  this.fg = blend(tone.ink, tone['on-night'], text);
+  root.style.setProperty('--bg', css(blend(tone.paper, tone.night, k)));
+  root.style.setProperty('--fg', css(this.fg));
+  root.style.setProperty('--soft', css(blend(tone.mut, tone['mut-night'], text)));
+  $('meta[name="theme-color"]').content = css(blend(tone.paper, tone.night, Math.round(k)));
+  wake(name);
+  wake(write);
+};
+
+/* ---------- Строка, ширину которой буквы делят между собой ---------- */
+class Row {
+  constructor(text, parent, { amp = 2.6, reach = 1, response = .55, air = .95 } = {}) {
+    this.split = [...text].indexOf(' ');
+    this.text = [...text].filter(ch => ch !== ' ');
+    this.amp = amp;
+    this.reach = reach;
+    this.air = air;
+    this.base = this.text.map(ch => METRICS[ch][0]);
+    const sum = this.base.reduce((a, b) => a + b, 0);
+    let run = 0;
+    this.centre = this.base.map(b => (run += b) / sum - b / sum / 2);
+    this.d = this.base.map(b => new Spring(b, response));
+    this.paths = this.text.map(() => parent.appendChild(document.createElementNS(SVG, 'path')));
+  }
+  aim(u, force = 1) {
+    const spread = this.reach / this.text.length;
+    this.d.forEach((d, i) => {
+      const pull = u == null ? 0 : Math.exp(-(((this.centre[i] - u) / spread) ** 2) / 2);
+      d.to = this.base[i] * (1 + this.amp * force * pull);
+    });
+  }
+  move(dt) {
+    let live = false;
+    for (const d of this.d) live = d.step(dt) || live;
+    return live;
+  }
+  /* Чем больше места отвоевала буква, тем ярче она окрашена. */
+  draw(x, y, w, h, s, { t = Math.min(s * .92, h * .17), color = 1, base = ground.fg, space = this.split > 0 ? w * .036 : 0 } = {}) {
+    const cells = share(this.text.join(''), w - space, s * this.air, this.d.map(d => Math.max(.02, d.x)));
+    cells.forEach((c, i) => {
+      const path = this.paths[i], k = stem(c.ch, c.w, s);
+      path.setAttribute('d', glyph(c.ch, c.w, h, k, Math.min(t, k * 1.02)));
+      path.setAttribute('transform', `translate(${(x + c.x + (this.split > 0 && i >= this.split ? space : 0)).toFixed(2)} ${y.toFixed(2)})`);
+      const heat = smooth(clamp((this.d[i].x / this.base[i] - 1) / this.amp * 1.25)) * color;
+      const fill = heat > .004 ? heatUp(base, tone.accent, heat) : 'currentColor';
+      if (path.fillNow !== fill) path.setAttribute('fill', path.fillNow = fill);
+    });
+  }
+}
+
+/* ---------- Имя: первый экран, а при прокрутке логотип в шапке ---------- */
+const bar = $('.bar'), slot = $('.slot'), home = $('.home');
+const name = { svg: $('.name'), rows: [], u: null, wave: null, e: 0, waves: 0 };
+name.measure = function () {
+  const small = innerWidth < 900;
+  if (small !== this.small) {
+    this.small = small;
+    this.svg.replaceChildren();
+    this.rows = (small ? ['ЭРИК', 'ИМАНАЛИЕВ'] : ['ЭРИК ИМАНАЛИЕВ'])
+      .map(text => new Row(text, this.svg, { reach: small ? .8 : 1.05, amp: small ? 2.2 : 2.9 }));
+  }
+  this.W = slot.clientWidth;
+  this.x = slot.getBoundingClientRect().left;
+  this.s = this.W * (small ? .0205 : .0136);
+  this.pin = bar.offsetHeight + 8;
+  this.flat = small ? 26 : 44;
+  this.run = small ? 140 : 240;
+  this.dock = small ? { w: 138, h: 15, s: 1.9 } : { w: 232, h: 16, s: 2 };
+  this.dock.y = (bar.offsetHeight - this.dock.h) / 2;
+  const top = pageTop(slot), H = slot.clientHeight, gap = clamp(H * .04, 12, 22);
+  this.rest = small
+    ? [[top, (H - gap) * .42], [top + (H - gap) * .42 + gap, (H - gap) * .58]]
+    : [[top, H]];
+  wake(this);
+};
+name.aim = function () {
+  const lead = this.rows.length - 1;
+  this.rows.forEach((row, i) => {
+    if (this.e > .6) return row.aim(i === lead ? this.home : null, .8);
+    if (this.wave != null) return row.aim(this.wave, .85);
+    if (this.u != null) return row.aim(this.u, 1);
+    if (!mouse.matches && !calm.matches) return row.aim(mix(-.6, 1.25, clamp(scrollY / (innerHeight * .62) - i * .12)), .9);
+    row.aim(null);
+  });
+};
+name.step = function (dt) {
+  const y = Math.max(0, scrollY), { pin, dock, W } = this, still = calm.matches;
+  const stroke = h => Math.min(this.s, h * .26 + this.s * .1);
+  let live = false;
+  if (this.wave != null) {
+    this.clock += dt;
+    const t = clamp(this.clock / 2.1);
+    this.wave = mix(-.16, 1.16, smooth(t));
+    if (t === 1 || y > 60) this.wave = null;
+    live = true;
+  }
+  const lead = this.rows.length - 1, [top0, high0] = this.rest[lead];
+  const left = high0 - Math.max(0, y - (top0 - pin));
+  this.e = still ? +(left < this.flat) : smooth(clamp((this.flat - left) / this.run));
+  this.aim();
+  for (const row of this.rows) live = row.move(dt) || live;
+
+  this.rows.forEach((row, i) => {
+    const [rest, high] = this.rest[i];
+    const top = still ? rest - y : Math.max(pin, rest - y), h = rest + high - y - top;
+    if (i < lead) {
+      const seen = h > 3 && top + h > 0;
+      row.paths.forEach(p => { p.style.visibility = seen ? '' : 'hidden'; });
+      if (seen) row.draw(this.x, top, W, h, stroke(h));
+      return;
+    }
+    const e = this.e, tall = Math.max(this.flat, h);
+    this.bottom = top + tall;
+    row.draw(this.x, mix(top, dock.y, e), scaleTo(W, dock.w, e), scaleTo(still ? high : tall, dock.h, e), scaleTo(stroke(tall), dock.s, e));
+  });
+  const docked = this.e > .3;
+  if (docked !== this.docked) {
+    this.docked = docked;
+    bar.classList.toggle('docked', docked);
+  }
+  return live;
+};
+name.play = function () {
+  if (calm.matches || scrollY > 40) return;
+  this.clock = 0;
+  this.wave = -.16;
+  this.waves += 1;
+  wake(this);
+};
+addEventListener('pointermove', event => {
+  if (calm.matches || name.e > .5 || event.target.closest?.('dialog')) return;
+  const u = (event.clientX - name.x) / name.W;
+  const inside = u > -.02 && u < 1.02 && event.clientY > name.rest[0][0] - scrollY - 24 && event.clientY < name.bottom + 24;
+  if (!inside && name.u == null) return;
+  name.u = inside ? clamp(u) : null;
+  if (inside) name.wave = null;
+  wake(name);
+}, { passive: true });
+const release = event => {
+  if (event.type === 'pointerup' && event.pointerType === 'mouse') return;
+  name.u = null;
+  wake(name);
+};
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, release);
+root.addEventListener('pointerleave', release);
+home.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || calm.matches) return;
+  name.home = clamp((event.clientX - name.x) / name.dock.w);
+  wake(name);
+});
+home.addEventListener('pointerleave', () => { name.home = null; wake(name); });
+/* Пока человек ничего не делает, волна изредка напоминает, что буквы живые. */
+setInterval(() => {
+  if (!document.hidden && name.waves < 5 && name.wave == null && name.u == null && scrollY < 40) name.play();
+}, 7000);
+
+/* ---------- Слова проявляются по ходу чтения ---------- */
+const lit = { node: $('.lit') };
+lit.node.replaceChildren(...lit.node.textContent.trim().split(' ').flatMap((word, i) => {
+  const span = document.createElement('span');
+  span.textContent = word;
+  return i ? [' ', span] : [span];
+}));
+lit.words = $$('span', lit.node);
+lit.scrolled = function () {
+  const box = this.node.getBoundingClientRect(), v = innerHeight;
+  if (!calm.matches && (box.top > v || box.bottom < -v)) return;
+  const n = this.words.length;
+  const p = calm.matches ? 1 : clamp((v * .84 - box.top) / (box.height + v * .22));
+  this.words.forEach((word, i) => { word.style.opacity = mix(.14, 1, smooth(clamp((p * (n + 5) - i) / 5))).toFixed(3); });
+};
+
+/* ---------- Дипломы: стопка раскладывается по местам ---------- */
+const docs = {
+  section: $('.awards'), stage: $('.stage'), title: $('.stage h2'), hint: $('.hint'), list: $('.docs'), p: 0,
+  items: $$('.docs li').map((li, i) => {
+    const img = $('img', li), note = $('.note', li);
+    if (li.classList.contains('key')) li.append(note);
+    return { li, a: $('a', li), img, note, key: li.classList.contains('key'), ratio: img.getAttribute('width') / img.getAttribute('height'), i };
+  })
+};
+const TILT = [0, -3.4, 2.8, -1.6, 4.4, -5.2, 3.6, -2.6, 5.8, -4.4, 1.4, -6.2, 5, -1, 3.2];
+docs.measure = function () {
+  const W = this.stage.clientWidth, H = innerHeight, small = innerWidth < 900;
+  const m = parseFloat(getComputedStyle(this.stage).paddingLeft), inner = W - 2 * m;
+  const head = this.title.offsetTop + this.title.offsetHeight;
+  const keys = this.items.filter(d => d.key), rest = this.items.filter(d => !d.key);
+  const cols = small ? 2 : 4, lines = small ? 2 : 1, gap = small ? 16 : 24, note = small ? 48 : 50;
+  const col = (inner - gap * (cols - 1)) / cols;
+  const parts = small ? [rest.slice(0, 5), rest.slice(5)] : [rest];
+  const air = small ? 8 : 14;
+  const thin = Math.min(...parts.map(list => (inner - air * (list.length - 1)) / list.reduce((a, d) => a + d.ratio, 0)), small ? 64 : 116);
+  const free = H - head - (small ? 18 : 30) - lines * note - (small ? 14 : 30) - parts.length * (thin + air) - (small ? 14 : 62);
+  const tall = clamp(Math.min(free / lines, col / .708), 90, 460);
+  const top = head + (small ? 18 : 30);
+  /* На телефоне два столбца: тесно - прижаты к краям, свободно - стоят ровными полями. */
+  const wide = tall * .708, spare = inner - wide * 2, side = small && spare > 60 ? spare / 3 : 0;
+  const step = small ? wide + spare - 2 * side : col + gap;
+  keys.forEach((d, i) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    d.h = tall;
+    d.w = tall * d.ratio;
+    d.x = m + side + c * step;
+    d.y = top + r * (tall + note);
+    d.note.style.transform = `translate(${d.x.toFixed(1)}px,${(d.y + tall + (small ? 6 : 12)).toFixed(1)}px)`;
+    d.note.style.width = (small ? step - 8 : Math.min(col, wide + 30)) + 'px';
+  });
+  let y = top + lines * (tall + note) + (small ? 6 : 22);
+  for (const list of parts) {
+    const taken = list.reduce((a, d) => a + d.ratio * thin, 0);
+    const between = Math.min((inner - taken) / (list.length - 1), small ? 40 : 60);
+    let x = m;
+    for (const d of list) {
+      Object.assign(d, { x, y, w: thin * d.ratio, h: thin });
+      x += d.w + between;
+    }
+    y += thin + air;
+  }
+  this.hint.style.bottom = 'auto';
+  this.hint.style.top = y + 6 + 'px';
+  /* Стопка в центре: победа лежит сверху. */
+  const stack = Math.min(H * .6, 600, inner * .92 / .708), cx = W / 2, cy = head + (H - head) / 2;
+  this.items.forEach((d, i) => {
+    const raster = d.key ? 1.1 : 1.7, tilt = TILT[i];
+    d.a.style.width = d.w * raster + 'px';
+    d.a.style.height = d.h * raster + 'px';
+    d.raster = raster;
+    d.li.style.zIndex = 40 - i;
+    d.from = { x: cx + tilt * 2.6, y: cy + Math.abs(tilt) * 1.4, k: (d.ratio > 1 ? stack * .94 / d.w : stack / d.h) * (i ? .985 : 1), tilt };
+  });
+  this.scrolled();
+};
+docs.scrolled = function () {
+  const top = this.section.offsetTop, y = scrollY, v = innerHeight;
+  if (!calm.matches && (y > top + this.section.offsetHeight || y + v * 1.2 < top)) return;
+  this.enter = calm.matches ? 1 : clamp((y + v - top) / v);
+  this.p = calm.matches ? 1 : clamp((y - top) / Math.max(1, this.section.offsetHeight - v));
+  for (const d of this.items) {
+    const t = glide(clamp((this.p - .03 - d.i * .02) / .56)), r = d.raster;
+    const k = scaleTo(d.from.k, 1, t) * mix(mix(.86, 1, smooth(this.enter)), 1, t);
+    const x = mix(d.from.x, d.x + d.w / 2, t);
+    const yy = mix(d.from.y + (1 - smooth(this.enter)) * v * .1, d.y + d.h / 2, t) - Math.sin(Math.PI * t) * 34;
+    d.a.style.transform = `translate(${(x - d.w * k / 2).toFixed(2)}px,${(yy - d.h * k / 2).toFixed(2)}px) scale(${(k / r).toFixed(4)})` +
+      (t < 1 ? ` translate(${d.w * r / 2}px,${d.h * r / 2}px) rotate(${(d.from.tilt * (1 - t)).toFixed(3)}deg) translate(${-d.w * r / 2}px,${-d.h * r / 2}px)` : '');
+    if (d.key) d.note.style.opacity = smooth(clamp((this.p - .68) / .14)).toFixed(3);
+  }
+  const open = this.p > .8;
+  if (open !== this.open) {
+    this.open = open;
+    this.hint.style.opacity = open ? 1 : 0;
+    this.list.classList.toggle('open', open);
+  }
+};
+{
+  const { hint } = docs, idle = 'Наведите на документ, чтобы узнать, что это. По клику он откроется.';
+  const say = text => { if (hint.textContent !== text) hint.textContent = text; };
+  say(idle);
+  for (const d of docs.items) {
+    const words = $('b', d.note).textContent + '. ' + $('b ~ span', d.note).textContent;
+    d.a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && docs.open) say(words); });
+    d.a.addEventListener('pointerleave', () => say(idle));
+    d.a.addEventListener('dragstart', e => e.preventDefault());
+    d.a.addEventListener('focus', () => {
+      if (!d.a.matches(':focus-visible')) return;
+      say(words);
+      if (!docs.open) scrollToY(docs.section.offsetTop + docs.section.offsetHeight - innerHeight, false);
+    });
+    d.a.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      viewer.show(d);
+    });
+  }
+}
+
+/* ---------- Документ вырастает из своего места и туда же возвращается ---------- */
+const viewer = { box: $('.viewer'), img: $('.viewer img'), about: $('.about-doc') };
+viewer.show = function (d) {
+  const from = d.a.getBoundingClientRect(), W = innerWidth, H = innerHeight, small = W < 900;
+  const m = small ? 20 : 48, side = small ? 0 : Math.min(380, W * .3);
+  let h = small ? H * .56 : H - 120, w = h * d.ratio;
+  const max = small ? W - 2 * m : W - side - 3 * m;
+  if (w > max) { w = max; h = w / d.ratio; }
+  const x = small ? (W - w) / 2 : (W - w - side - 56) / 2, y = small ? 68 : (H - h) / 2;
+  this.img.src = d.img.currentSrc || d.img.src;
+  this.img.alt = d.img.alt;
+  Object.assign(this.img.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  Object.assign(this.about.style, small
+    ? { left: m + 'px', right: m + 'px', width: 'auto', top: y + h + 20 + 'px', bottom: 'auto' }
+    : { left: x + w + 56 + 'px', right: 'auto', width: side + 'px', top: 'auto', bottom: H - y - h + 'px' });
+  $('.title', this.about).textContent = $('b', d.note).textContent;
+  $('.details', this.about).textContent = $('b ~ span', d.note).textContent;
+  $('a', this.about).href = d.a.href;
+  this.box.showModal();
+  this.source = d.a;
+  d.a.style.visibility = 'hidden';
+  const soft = calm.matches;
+  const start = `translate(${from.left - x}px,${from.top - y}px) scale(${from.width / w},${from.height / h})`;
+  this.moves = [
+    this.img.animate(soft ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: start }, { transform: 'none' }],
+      { duration: soft ? 180 : 620, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }),
+    this.about.animate([{ opacity: 0, transform: soft ? 'none' : 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+      { duration: soft ? 180 : 480, delay: soft ? 0 : 160, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }),
+    this.box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease', fill: 'both', pseudoElement: '::backdrop' })
+  ];
+};
+viewer.hide = function () {
+  if (!this.moves || this.closing) return;
+  this.closing = true;
+  for (const move of this.moves) { move.playbackRate = -1.5; move.play(); }
+  this.moves[0].finished.catch(() => {}).then(() => {
+    this.source.style.visibility = '';
+    this.box.close();
+    this.source.focus({ preventScroll: true });
+    for (const move of this.moves) move.cancel();
+    this.moves = null;
+    this.closing = false;
+  });
+};
+viewer.box.addEventListener('cancel', event => { event.preventDefault(); viewer.hide(); });
+viewer.box.addEventListener('click', event => { if (!event.target.closest('.about-doc')) viewer.hide(); });
+
+/* ---------- График: одни и те же годы, две страны ---------- */
+const plot = { box: $('.plot svg'), at: -1 };
+plot.box.innerHTML = plotMarkup();
+{
+  const { box } = plot;
+  plot.dots = YEARS.map((year, i) => ({
+    year,
+    dot: $(`[data-year="${year}"]`, box),
+    text: $(`[data-label="${year}"]`, box),
+    x: new Spring(scaleX(0), .85 + i % 5 * .07),
+    y: new Spring(scaleY(0), .85 + i % 4 * .08),
+    on: new Spring(0, .5),
+    named: new Spring(0, .5)
+  }));
+  plot.fit = $('.fit', box);
+  plot.value = $('.r', box);
+  plot.caption = $('.who', box);
+  plot.r = new Spring(0, 1.1);
+  plot.shown = new Spring(0, .7);
+  plot.line = ['x1', 'y1', 'x2', 'y2'].map(() => new Spring(0, 1));
+}
+plot.set = function (at) {
+  if (at === this.at) return;
+  const first = this.at < 1;
+  this.at = at;
+  const now = SAMPLES[Math.max(1, at)];
+  for (const p of this.dots) {
+    const point = now.points[p.year];
+    if (point) {
+      p.x.to = scaleX(point[0]);
+      p.y.to = scaleY(point[1]);
+      if (at < 1) p.y.to = scaleY(0);
+      if (first && at < 1) p.x.jump(p.x.to);
+    }
+    p.on.to = at > 0 && point ? 1 : 0;
+    p.named.to = at > 0 && now.named.includes(p.year) ? 1 : 0;
+    p.dot.classList.toggle('out', at > 0 && p.year === now.out);
+  }
+  const ends = fitLine(now);
+  this.line.forEach((s, i) => { if (first) s.jump(ends[i]); else s.to = ends[i]; });
+  this.r.to = at > 0 ? now.r : 0;
+  this.shown.to = at > 0 ? 1 : 0;
+  this.caption.textContent = now.name;
+  wake(this);
+};
+plot.step = function (dt) {
+  let live = false;
+  for (const p of this.dots) {
+    for (const s of [p.x, p.y, p.on, p.named]) live = s.step(dt) || live;
+    p.dot.setAttribute('cx', p.x.x.toFixed(2));
+    p.dot.setAttribute('cy', p.y.x.toFixed(2));
+    p.dot.setAttribute('r', (8 * p.on.x).toFixed(2));
+    p.text.setAttribute('x', (p.x.x + 14).toFixed(1));
+    p.text.setAttribute('y', (p.y.x + (p.y.x > scaleY(9) ? -14 : 6)).toFixed(1));
+    p.text.style.opacity = p.named.x.toFixed(2);
+  }
+  for (const s of [...this.line, this.r, this.shown]) live = s.step(dt) || live;
+  const [a, b, c, d] = this.line.map(s => s.x), k = this.shown.x;
+  this.fit.setAttribute('d', `M${a.toFixed(1)} ${b.toFixed(1)}L${mix(a, c, k).toFixed(1)} ${mix(b, d, k).toFixed(1)}`);
+  this.fit.style.opacity = clamp(k * 3).toFixed(2);
+  this.value.textContent = `r = ${this.r.x < -.004 ? '−' : '+'}${Math.abs(this.r.x).toFixed(2).replace('.', ',')}`;
+  this.value.style.opacity = this.caption.style.opacity = k.toFixed(2);
+  return live;
+};
+{
+  const steps = $$('.steps article');
+  plot.scrolled = () => {
+    const small = innerWidth < 900;
+    let at = 0;
+    steps.forEach((step, i) => {
+      const head = step.firstElementChild.getBoundingClientRect().top;
+      if (head < innerHeight * (small ? .86 : .72)) at = i + 1;
+    });
+    plot.set(at);
+  };
+}
+
+/* ---------- Проекты: одна линия перетекает из рисунка в рисунок ---------- */
+const thread = { box: $('.thread'), path: $('.thread path'), cards: $$('.texts article'), key: '' };
+thread.measure = function () {
+  this.shapes ||= DRAWINGS.map(d => sample(d));
+  this.marks = this.cards.map(card => pageTop(card) + (innerWidth < 900 ? 40 : card.offsetHeight / 2));
+  this.top = pageTop(this.cards[0]);
+  this.key = '';
+  this.scrolled();
+};
+/* Чем дальше линия от рисунка, тем сильнее она расслаблена. */
+function relax(points, radius) {
+  const n = points.length / 2, out = new Float32Array(points.length);
+  for (const axis of [0, 1]) {
+    const sums = new Float64Array(n + 1);
+    for (let i = 0; i < n; i++) sums[i + 1] = sums[i] + points[i * 2 + axis];
+    for (let i = 0; i < n; i++) {
+      const reach = Math.min(radius, i, n - 1 - i), whole = Math.floor(reach), part = reach - whole;
+      const a = i - whole, b = i + whole;
+      let total = sums[b + 1] - sums[a], weight = 2 * whole + 1;
+      if (part && a > 0 && b < n - 1) {
+        total += part * (points[(a - 1) * 2 + axis] + points[(b + 1) * 2 + axis]);
+        weight += 2 * part;
+      }
+      out[i * 2 + axis] = total / weight;
+    }
+  }
+  return out;
+}
+thread.scrolled = function () {
+  const v = innerHeight, small = innerWidth < 900, pos = scrollY + v * (small ? .66 : .5);
+  if (pos < this.top - v || pos > this.marks.at(-1) + v * 1.5) return;
+  let i = this.marks.findLastIndex(mark => mark <= pos);
+  const edge = i < 0 || i === this.marks.length - 1;
+  const t = edge ? 0 : smooth(clamp(((pos - this.marks[i]) / (this.marks[i + 1] - this.marks[i]) - .24) / .52));
+  i = Math.max(0, i);
+  const drawn = calm.matches ? 1 : smooth(clamp((scrollY + v * (small ? .98 : .72) - this.top) / (v * (small ? .5 : .62))));
+  const step = calm.matches ? Math.round(t) : t;
+  const key = `${i} ${step.toFixed(4)} ${drawn.toFixed(4)}`;
+  if (key === this.key) return;
+  this.key = key;
+  let points = this.shapes[i];
+  if (step > 0) {
+    const next = this.shapes[i + 1];
+    points = points.map((p, j) => mix(p, next[j], step));
+    const loose = 34 * Math.sin(Math.PI * step) ** 1.2;
+    points = relax(relax(points, loose), loose * .6);
+  }
+  this.points = points;
+  this.path.style.strokeDasharray = drawn < 1 ? `${drawn} 1` : '';
+  this.path.style.opacity = drawn > .004 ? 1 : 0;
+  this.draw();
+};
+thread.draw = function () {
+  const { points, bend } = this;
+  let d = '';
+  for (let j = 0; j < points.length; j += 2) {
+    const x = points[j] + (bend ? bend[j] : 0), y = points[j + 1] + (bend ? bend[j + 1] : 0);
+    d += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  this.path.setAttribute('d', d);
+};
+/* Под курсором линия прогибается, как нить, и упруго возвращается. */
+thread.step = function (dt) {
+  const { points, at } = this;
+  if (!points) return false;
+  const n = points.length;
+  this.bend ||= new Float32Array(n);
+  this.speed ||= new Float32Array(n);
+  const { bend, speed } = this, w = 2 * Math.PI / .55, z = .62;
+  let most = 0;
+  for (let j = 0; j < n; j += 2) {
+    let tx = 0, ty = 0;
+    if (at) {
+      const dx = points[j] - at[0], dy = points[j + 1] - at[1], far = Math.hypot(dx, dy) || 1;
+      const push = 46 * Math.exp(-((far / 74) ** 2));
+      tx = dx / far * push;
+      ty = dy / far * push;
+    }
+    for (const [k, to] of [[j, tx], [j + 1, ty]]) {
+      speed[k] += ((to - bend[k]) * w * w - 2 * z * w * speed[k]) * dt;
+      bend[k] += speed[k] * dt;
+      most = Math.max(most, Math.abs(bend[k]), Math.abs(speed[k]) * .05);
+    }
+  }
+  const live = !!at || most > .04;
+  if (!live) this.bend = this.speed = null;
+  this.draw();
+  return live;
+};
+{
+  const svg = $('svg', thread.box);
+  thread.box.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || calm.matches) return;
+    const box = svg.getBoundingClientRect(), k = 600 / Math.min(box.width, box.height);
+    thread.at = [(event.clientX - box.left - box.width / 2) * k + 300, (event.clientY - box.top - box.height / 2) * k + 300];
+    wake(thread);
+  });
+  thread.box.addEventListener('pointerleave', () => { thread.at = null; wake(thread); });
+}
+
+/* ---------- Большое слово в конце ---------- */
+const write = { link: $('.write'), svg: $('.write svg') };
+write.svg.replaceChildren();
+write.svg.removeAttribute('viewBox');
+write.row = new Row(write.svg.dataset.word, write.svg, { amp: 2.4, reach: .9, response: .55 });
+write.measure = function () {
+  this.w = this.svg.clientWidth;
+  this.h = this.svg.clientHeight;
+  wake(this);
+};
+write.scrolled = function () {
+  if (mouse.matches || calm.matches) return;
+  const box = this.svg.getBoundingClientRect();
+  if (box.top > innerHeight || box.bottom < 0) return;
+  this.row.aim(clamp(1.2 - (box.top + box.height / 2) / innerHeight * 1.35, -.2, 1.2), .9);
+  wake(this);
+};
+write.step = function (dt) {
+  const live = this.row.move(dt);
+  if (this.w) this.row.draw(0, 0, this.w, this.h, this.w * (innerWidth < 900 ? .019 : .0142));
+  return live;
+};
+write.link.addEventListener('pointermove', event => {
+  if (calm.matches) return;
+  const box = write.svg.getBoundingClientRect();
+  write.row.aim((event.clientX - box.left) / box.width);
+  wake(write);
+});
+for (const type of ['pointerleave', 'pointercancel']) {
+  write.link.addEventListener(type, () => { write.row.aim(null); wake(write); });
+}
+
+/* ---------- Почта копируется сразу: письмо по ссылке открывается не на каждом компьютере ---------- */
+{
+  const toast = $('.toast');
+  let wait;
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href^="mailto:"]');
+    if (!link || !navigator.clipboard) return;
+    navigator.clipboard.writeText(link.href.replace('mailto:', '')).then(() => {
+      toast.textContent = 'Почта скопирована, erikimanaliev14@gmail.com';
+      toast.classList.add('in');
+      clearTimeout(wait);
+      wait = setTimeout(() => toast.classList.remove('in'), 3600);
+    }, () => {});
+  });
+}
+
+/* ---------- Мягкое появление текста ---------- */
+{
+  const late = [0, .08, .15, .21, .26, .3];
+  const watcher = new IntersectionObserver(entries => {
+    const seen = entries.filter(e => e.isIntersecting);
+    seen.forEach((entry, i) => {
+      entry.target.style.setProperty('--late', late[Math.min(i, late.length - 1)] + 's');
+      entry.target.classList.add('in');
+      watcher.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -9% 0px' });
+  $$('[data-rise]').forEach((node, i) => {
+    if (!node.closest('.hero')) return watcher.observe(node);
+    node.style.setProperty('--late', .35 + i * .12 + 's');
+    requestAnimationFrame(() => node.classList.add('in'));
+  });
+}
+
+/* ---------- Меню и разделы ---------- */
+const menu = $('.menu');
+$('.open-menu').addEventListener('click', () => menu.showModal());
+menu.addEventListener('click', event => { if (event.target.closest('a, .close')) menu.close(); });
+const places = $$('.bar nav a').map(link => ({ link, target: $(link.hash) }));
+places.measure = () => {
+  places.forEach(p => { p.top = pageTop(p.target); });
+  places.end = pageTop($('.english'));
+};
+places.scrolled = () => {
+  const line = scrollY + innerHeight * .5;
+  let now = null;
+  if (line < places.end) for (const p of places) if (p.top <= line) now = p;
+  if (now === places.now) return;
+  places.now = now;
+  for (const p of places) if (p === now) p.link.setAttribute('aria-current', 'true'); else p.link.removeAttribute('aria-current');
+};
+
+function visit(hash, smoothly, focus = true) {
+  const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!target) return false;
+  let top = pageTop(target);
+  if (target.closest('.docs')) top = docs.section.offsetTop + docs.section.offsetHeight - innerHeight;
+  else if (target.closest('.texts')) top = thread.marks[thread.cards.indexOf(target)] - innerHeight * (innerWidth < 900 ? .62 : .5);
+  else if (target.closest('.steps')) top -= innerHeight * (innerWidth < 900 ? .5 : .06);
+  else if (target.tagName === 'ARTICLE' || target.id === 'skills') top -= bar.offsetHeight + 40;
+  else if (target.id === 'about') top -= innerHeight * .04;
+  else if (target.id !== 'top' && target.id !== 'awards') top += parseFloat(getComputedStyle(target).paddingTop) - bar.offsetHeight - 40;
+  scrollToY(Math.max(0, top), smoothly);
+  if (focus) (target.closest('.docs') ? $('a', target) : target).focus({ preventScroll: true });
+  return true;
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (!visit(link.hash, event.detail > 0)) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) {
+    try { history.pushState(null, '', link.hash); } catch { /* просмотр внутри чужой рамки */ }
+  }
+});
+
+/* ---------- Запуск ---------- */
+const scenes = [ground, docs, thread, write, places, name];
+const measure = () => { scenes.forEach(s => s.measure()); scrolled(); };
+const scrolled = () => {
+  ground.scrolled();
+  lit.scrolled();
+  docs.scrolled();
+  plot.scrolled();
+  thread.scrolled();
+  write.scrolled();
+  places.scrolled();
+  wake(name);
+};
+measure();
+root.classList.add('ready');
+if (!location.hash) name.play();
+let touched = performance.getEntriesByType('navigation')[0]?.type !== 'navigate';
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  addEventListener(type, () => { touched = true; }, { once: true, passive: true });
+}
+const land = () => { if (location.hash && !touched) visit(location.hash, false, false); };
+requestAnimationFrame(land);
+addEventListener('load', () => { measure(); setTimeout(land, 80); });
+addEventListener('hashchange', () => visit(location.hash, false));
+addEventListener('scroll', scrolled, { passive: true });
+let width = innerWidth, height = innerHeight;
+addEventListener('resize', () => {
+  if (innerWidth === width && Math.abs(innerHeight - height) < 120 && !mouse.matches) return;
+  width = innerWidth;
+  height = innerHeight;
+  measure();
+});
+document.fonts?.ready.then(measure);
+calm.addEventListener('change', measure);
+root.addEventListener('repaint', measure);

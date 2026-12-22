@@ -3,26 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Эрик Иманалиев — экономист, РУДН | Erik Imanaliev</title>
-<meta name="description" content="Иманалиев Эрик Тимурович (Erik Imanaliev) - студент экономического факультета РУДН. Экономико-математическое моделирование, финансовый анализ, публикации и награды.">
+<title>Эрик Иманалиев - экономист, РУДН | Erik Imanaliev</title>
+<meta name="description" content="Иманалиев Эрик Тимурович (Erik Imanaliev) - экономист, студент РУДН. Финансовые модели, исследования внешней торговли, публикации, дипломы и проекты.">
 <meta name="author" content="Иманалиев Эрик Тимурович">
 <link rel="canonical" href="https://erikimanaliev.github.io/">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Иманалиев Эрик Тимурович - Erik Imanaliev">
-<meta property="og:description" content="Экономический факультет РУДН. Победитель конкурса имени А. А. Громыко в номинации «Аналитические группы». Проекты, публикации и награды.">
+<meta property="og:title" content="Иманалиев Эрик Тимурович - экономист">
+<meta property="og:description" content="Финансовые модели, исследования внешней торговли, публикации, дипломы и проекты. Экономический факультет РУДН.">
 <meta property="og:url" content="https://erikimanaliev.github.io/">
 <meta property="og:image" content="https://erikimanaliev.github.io/img/portfolio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Эрик Иманалиев. Экономико-математическое моделирование">
+<meta property="og:image:alt" content="Эрик Иманалиев, экономист">
 <meta property="profile:first_name" content="Эрик">
 <meta property="profile:last_name" content="Иманалиев">
-<meta name="theme-color" content="#e2e1dc">
-<link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<link rel="preload" href="img/works/victory.webp" as="image">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="motion.css">
-<script defer src="motion.js"></script>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/mark.svg?v=1222" type="image/svg+xml">
+<link rel="icon" href="img/icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1222">
+<script>document.documentElement.classList.add('js');setTimeout(function(){var r=document.documentElement;if(!r.classList.contains('ready'))r.classList.remove('js')},5000)</script>
+<link rel="modulepreload" href="glyphs.js">
+<link rel="modulepreload" href="chart.js">
+<link rel="modulepreload" href="lines.js">
+<link rel="modulepreload" href="lenis.js">
+<script type="module" src="main.js?v=1222"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,364 +55,207 @@
 }
 </script>
 </head>
-<body id="top">
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="out" viewBox="0 0 24 24">
-    <path d="M4.5 19.5 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.8"/>
-  </symbol>
-  <symbol id="arrow" viewBox="0 0 24 24">
-    <path d="M12 2v19M4 13l8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.65"/>
-  </symbol>
-  <symbol id="cross" viewBox="0 0 24 24">
-    <path d="m5 5 14 14m0-14L5 19" fill="none" stroke="currentColor" stroke-width="1.6"/>
-  </symbol>
-</svg>
-<a class="skip" href="#about">Перейти к резюме</a>
+<body>
+<a class="skip" href="#about">Перейти к содержанию</a>
+
 <header class="bar">
-  <a class="brand" href="#top" aria-label="Эрик Иманалиев, в начало">
-    Erik Imanaliev
-  </a>
-  <div class="controls">
-    <a class="pill filled" href="#contacts">Связаться <svg aria-hidden="true"><use href="#out"/></svg></a>
-    <details class="menu">
-      <summary class="pill" aria-label="Меню">Меню <span class="burger" aria-hidden="true"></span></summary>
-      <nav aria-label="Разделы сайта">
-        <a href="#works">Награды и проекты</a>
-        <a href="#about">Обо мне</a>
-        <a href="#skills">Навыки</a>
-        <a href="#awards">Награды</a>
-        <a href="#experience">Опыт</a>
-        <a href="#publications">Публикации</a>
-        <a href="#projects">Проекты</a>
-        <a href="#contacts">Контакты</a>
-        <a href="#english" lang="en">In English</a>
-        <a href="docs/erik-imanaliev-cv.pdf" download>Резюме в PDF</a>
-      </nav>
-    </details>
-  </div>
+  <a class="home" href="#top"><span class="unseen">Эрик Иманалиев, в начало страницы</span></a>
+  <p class="role">Экономист, второй курс РУДН</p>
+  <nav aria-label="Разделы сайта">
+    <a href="#awards">Награды</a>
+    <a href="#publications">Исследования</a>
+    <a href="#projects">Проекты</a>
+    <a href="#experience">Опыт</a>
+  </nav>
+  <a class="mail" href="mailto:erikimanaliev14@gmail.com">Написать</a>
+  <button class="open-menu" type="button" aria-haspopup="dialog">Меню</button>
 </header>
+<svg class="name" aria-hidden="true"></svg>
 
 <main>
-  <section class="showcase" aria-label="Портфолио">
-    <div class="stage">
-      <div class="intro">
-        <h1><span class="first">Эрик</span> <span class="last">Иманалиев</span></h1>
-        <p class="profession">Экономико-математическое<br>моделирование</p>
-      </div>
-      <div class="stage-footer">
-        <a href="#works" class="under">Награды и проекты <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <h2 id="works" tabindex="-1">Награды и проекты</h2>
-      <div class="gallery">
-        <a class="piece" href="#gromyko" aria-label="Победитель конкурса имени А. А. Громыко, номинация «Аналитические группы»">
-          <img src="img/works/victory.webp" width="1168" height="800" alt="Победитель конкурса имени А. А. Громыко, номинация «Аналитические группы»" draggable="false">
-        </a>
-        <a class="piece" href="#rudn" aria-label="Диплом I степени в конкурсе докладов РУДН">
-          <img src="img/works/rudn.webp" width="1168" height="800" alt="Диплом I степени в конкурсе докладов РУДН" draggable="false">
-        </a>
-        <a class="piece" href="#mortgage" aria-label="2-е место в кейс-чемпионате Газпромбанка">
-          <img src="img/works/bank.webp" width="1168" height="800" alt="2-е место в кейс-чемпионате Газпромбанка" draggable="false">
-        </a>
-        <a class="piece" href="#aspekt" aria-label="Аспект. Бизнес-план и финансовая модель, диплом II степени">
-          <img src="img/works/aspect.webp" width="1168" height="800" alt="Аспект. Бизнес-план и финансовая модель, диплом II степени" draggable="false">
-        </a>
-        <a class="piece" href="#olympiad" aria-label="Финалист олимпиады «Я — профессионал» по экономике">
-          <img src="img/works/final.webp" width="1168" height="800" alt="Финалист олимпиады «Я — профессионал» по экономике" draggable="false">
-        </a>
-        <a class="piece" href="#outstory" aria-label="Outstory. Разбор рисков на практике Альфа-Банка">
-          <img src="img/works/alfa.webp" width="1168" height="800" alt="Outstory. Разбор рисков на практике Альфа-Банка" draggable="false">
-        </a>
-        <a class="piece extra" href="#sudan" aria-label="Статья о Судане и Южном Судане">
-          <img src="img/works/article.webp" width="1168" height="800" alt="Статья о Судане и Южном Судане" draggable="false">
-        </a>
-        <a class="piece extra" href="#sber" aria-label="Командный проект для Sber AI Lab">
-          <img src="img/works/sber.webp" width="1168" height="800" alt="Командный проект для Sber AI Lab" draggable="false">
-        </a>
-      </div>
-      <div class="stage-footer works-footer">
-        <p>Награды и проекты <sup>(06)</sup></p>
-        <a href="#about" class="under">Обо мне <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <div class="shutter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-  </section>
-
-  <section class="bio" id="about">
-    <div class="wrap">
-      <div class="bio-heading">
-        <h2>Обо мне</h2>
-        <a href="#english" class="under" lang="en">In English <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <p class="lead">Я учусь на втором курсе экономического факультета РУДН. Хочу развиваться в аналитике.</p>
-      <div class="profile">
-        <p>Для «Аспекта» я оценивал рынок и собирал финансовую модель. В исследованиях сравниваю структуру экспорта стран ЕАЭС по данным BACI и UN Comtrade.</p>
-        <dl>
-          <div><dt>Вуз</dt><dd>РУДН им. Патриса Лумумбы</dd></div>
-          <div><dt>Программа</dt><dd>«Таланты А7», бизнес-аналитика в финансах</dd></div>
-          <div><dt>Город</dt><dd>Москва</dd></div>
-          <div><dt>Языки</dt><dd>Русский, английский (B2)</dd></div>
-        </dl>
-      </div>
-      <div class="figures">
-        <a href="#gromyko"><b>Победа</b><small>Конкурс имени А. А. Громыко, номинация «Аналитические группы»</small></a>
-        <a href="#rudn"><b>I степень</b><small>Конкурс докладов на международной конференции РУДН</small></a>
-        <a href="#mortgage"><b>2-е место</b><small>Кейс-чемпионат Газпромбанка по ипотеке</small></a>
-        <div><b>5,0</b><small>Средний балл за 2025/26 учебный год</small></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="resume">
-    <section id="skills">
-      <div class="sec-head">
-        <div><span class="num">01</span><h2>Навыки</h2></div>
-        <a class="under cv-link" href="docs/erik-imanaliev-cv.pdf" download>Скачать резюме · PDF <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <div class="skills">
-        <div><h3>Финансовое моделирование</h3><p>Оцениваю рынок, составляю бизнес-план и рассчитываю экономику проекта.</p><a href="#aspekt">Аспект</a></div>
-        <div><h3>Анализ данных</h3><p>Работаю с UN Comtrade и BACI. Считаю индексы RCA, HHI и Фингера — Крейнина, провожу корреляционный анализ.</p><a href="#export">Экспорт ЕАЭС</a></div>
-        <div><h3>Excel</h3><p>Сводные таблицы, ВПР, ИНДЕКС и ПОИСКПОЗ, ПРОСМОТРX, СУММЕСЛИМН.</p><span>Продвинутый уровень</span></div>
-        <div><h3>SQL</h3><p>PostgreSQL</p><span>Яндекс Практикум</span></div>
-        <div><h3>Анализ рисков</h3><p>Оцениваю риски поставок, колебаний курса и изменений в законодательстве.</p><a href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Outstory · PDF</a></div>
-        <div><h3>МСФО</h3><p>Практический курс по международным стандартам финансовой отчётности.</p><a href="docs/imanaliev-b1-msfo.pdf" target="_blank" rel="noopener">Сертификат Б1 · PDF</a></div>
-        <div><h3>PowerPoint и выступления</h3><p>Готовлю презентации и защищаю решения на кейс-чемпионатах и конференциях.</p><span>Продвинутый уровень</span></div>
-        <div><h3>Английский язык</h3><p>B2</p><span>Сертификат 2026 года</span></div>
-      </div>
-    </section>
-
-    <section id="awards">
-      <div class="sec-head">
-        <div><span class="num">02</span><h2>Награды</h2></div>
-        <p>Конкурсы, олимпиады, кейс-чемпионаты и образовательные программы. Дипломы и сертификаты можно открыть в PDF.</p>
-      </div>
-
-      <div class="featured">
-        <a class="card" id="gromyko" href="docs/imanaliev-gromyko-winner-2026.pdf" target="_blank" rel="noopener">
-          <div class="thumb"><img src="img/gromyko-winner.webp" alt="Диплом победителя, Эрик Иманалиев. Конкурс молодых международников СНГ им. А. А. Громыко 2026" loading="lazy"></div>
-          <div class="yr">Ноябрь 2026</div>
-          <h3>Победитель конкурса имени А. А. Громыко</h3>
-          <p>Конкурс молодых международников СНГ, номинация «Аналитические группы».</p>
-        </a>
-        <a class="card" id="rudn" href="docs/imanaliev-diplom-1-stepeni-rudn-2026.pdf" target="_blank" rel="noopener">
-          <div class="thumb"><img src="img/diplom-1-stepeni-rudn-2026.jpg" alt="Диплом I степени Иманалиева Эрика Тимуровича, конференция «Мировое хозяйство в XXI в.», РУДН" loading="lazy"></div>
-          <div class="yr">Май 2026</div>
-          <h3>Диплом I степени в конкурсе докладов РУДН</h3>
-          <p>XI Международная студенческая конференция «Мировое хозяйство в XXI в.», РУДН.</p>
-        </a>
-        <a class="card" id="mortgage" href="docs/imanaliev-gpb-case-2-mesto.pdf" target="_blank" rel="noopener">
-          <div class="thumb"><img src="img/gpb-case-2-mesto.jpg" alt="Сертификат Иманалиева Эрика, 2 место в кейс-чемпионате Газпромбанка" loading="lazy"></div>
-          <div class="yr">Октябрь 2026</div>
-          <h3>2-е место в кейс-чемпионате Газпромбанка</h3>
-          <p>Предложил идею ипотечного продукта и построил для него финансовую модель.</p>
-        </a>
-        <a class="card" id="olympiad" href="docs/imanaliev-ya-professional-final.pdf" target="_blank" rel="noopener">
-          <div class="thumb"><img src="img/ya-professional-final.jpg" alt="Сертификат финалиста олимпиады «Я — профессионал», Иманалиев Эрик Тимурович" loading="lazy"></div>
-          <div class="yr">Апрель 2026</div>
-          <h3>Финалист олимпиады «Я — профессионал»</h3>
-          <p>IX сезон, направление «Экономика», бакалавриат</p>
-        </a>
-      </div>
-
-      <div class="list">
-        <a class="row" href="docs/imanaliev-aspekt-rudn-2026.pdf" target="_blank" rel="noopener">
-          <img src="img/aspekt-rudn.webp" alt="Диплом II степени команды «Аспект»" loading="lazy">
-          <h3>Диплом II степени в конкурсе стартап-проектов экономического факультета РУДН</h3>
-          <p>Команда «Аспект», отборочный этап, декабрь 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-gromyko-2026.pdf" target="_blank" rel="noopener">
-          <img src="img/gromyko-2026.jpg" alt="Диплом финалиста конкурса имени А. А. Громыко" loading="lazy">
-          <h3>Финал конкурса имени А. А. Громыко</h3>
-          <p>Участие в международной конференции о государствах постсоветского пространства, ноябрь 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-konferenciya-meo-2026.pdf" target="_blank" rel="noopener">
-          <img src="img/konferenciya-meo-2026.jpg" alt="Сертификат участника конференции «Актуальные проблемы глобальной экономики», РУДН, Иманалиев Эрик Тимурович" loading="lazy">
-          <h3>Конференция «Актуальные проблемы глобальной экономики»</h3>
-          <p>Сертификат участника XXVIII Международной научно-практической конференции к 65-летию экономического факультета РУДН, октябрь 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-studrussia-gramota.pdf" target="_blank" rel="noopener">
-          <img src="img/studrussia-gramota.jpg" alt="Почётная грамота СтудRussia" loading="lazy">
-          <h3>Почётная грамота конкурса «СтудRussia»</h3>
-          <p>Окружной этап (ЦФО), номинация «Будущее науки», МГЛУ, 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-platinovyj-biznes-plan-aspekt.pdf" target="_blank" rel="noopener">
-          <img src="img/platinovyj-biznes-plan-aspekt.jpg" alt="Диплом конкурса «Платиновый бизнес-план», проект «Аспект»" loading="lazy">
-          <h3>«Платиновый бизнес-план», проект «Аспект»</h3>
-          <p>Региональный этап федерального конкурса ФАБА «ПлатинУМ», 4 место, май 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-sber-hse-spring-school.pdf" target="_blank" rel="noopener">
-          <img src="img/sber-hse-spring-school.jpg" alt="Сертификат весенней экономической школы Сбера и ВШЭ" loading="lazy">
-          <h3>Весенняя экономическая школа Сбера и ВШЭ</h3>
-          <p>Апрель 2026, командное LLM-решение для Sber AI Lab</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-b1-msfo.pdf" target="_blank" rel="noopener">
-          <img src="img/b1-msfo.jpg" alt="Сертификат Б1, курс МСФО" loading="lazy">
-          <h3>Курс «Международные стандарты финансовой отчётности»</h3>
-          <p>Компания Б1, октябрь–ноябрь 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-f5-obnovlenie.pdf" target="_blank" rel="noopener">
-          <img src="img/f5-obnovlenie.jpg" alt="Сертификат кейс-чемпионата F5. Обновление" loading="lazy">
-          <h3>Кейс-чемпионат «F5. Обновление»</h3>
-          <p>Отборочный этап всероссийского студенческого кейс-чемпионата, РУДН, 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-biznes-diktant.pdf" target="_blank" rel="noopener">
-          <img src="img/biznes-diktant.jpg" alt="Сертификат Предпринимательского диктанта им. А. С. Вишнякова" loading="lazy">
-          <h3>Предпринимательский диктант им. А. С. Вишнякова</h3>
-          <p>19 из 20 баллов, май 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-        <a class="row" href="docs/imanaliev-shkola-1273-blagodarnost.pdf" target="_blank" rel="noopener">
-          <img src="img/shkola-1273-blagodarnost.jpg" alt="Благодарность ГБОУ Школа №1273" loading="lazy">
-          <h3>Благодарность ГБОУ Школа №1273</h3>
-          <p>Мастер-класс и викторина для 10-х классов, X Фестиваль финансовой грамотности, 2026</p>
-          <span class="go">PDF <svg aria-hidden="true"><use href="#out"/></svg></span>
-        </a>
-      </div>
-    </section>
-
-    <section id="experience">
-      <div class="sec-head">
-        <div><span class="num">03</span><h2>Опыт</h2></div>
-      </div>
-      <div class="jobs">
-        <div class="job">
-          <div class="y">Ноябрь 2026 — сейчас</div>
-          <div>
-            <h3>«Таланты А7»</h3>
-            <div class="role">Координатор и участник программы</div>
-            <p>Прохожу обучение на роль бизнес-аналитика (направление «Финансы»). Параллельно как координатор набираю студентов в программу и провожу с кандидатами собеседования.</p>
-          </div>
-        </div>
-        <div class="job">
-          <div class="y">Октябрь 2026</div>
-          <div>
-            <h3>Альфа-Банк, «Альфа Будущее»</h3>
-            <div class="role">Онлайн-практика «Риск-менеджмент»</div>
-            <p>В финальном кейсе разобрал риски своего проекта Outstory и предложил меры для каждого из них.</p>
-            <p><a href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Кейс, PDF</a> · <a href="docs/imanaliev-alfa-risk-management.pdf" target="_blank" rel="noopener">Сертификат, PDF</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="publications">
-      <div class="sec-head">
-        <div><span class="num">04</span><h2>Публикации и доклады</h2></div>
-        <p>Изучаю экспорт стран ЕАЭС, роль природных ресурсов в экономике и экономические причины конфликтов.</p>
-      </div>
-      <div class="pubs">
-        <article class="pub" id="sudan">
-          <div class="y">2026</div>
-          <div>
-            <span class="tag">Статья</span>
-            <h3>Экономические факторы геополитической дестабилизации Судана и Южного Судана</h3>
-            <p>Иманалиев Э. Т., Крейденко Т. Ф. // Мировое хозяйство в XXI в.: глобализация и регионализация. Материалы XI Международной студенческой научной конференции, 20 мая 2026 г. Ч. IV. М.: РУДН, 2026. С. 290–293.</p>
-            <p><a href="docs/imanaliev-sbornik-mirovoe-hozyajstvo-2026.pdf" target="_blank" rel="noopener">Открыть PDF</a></p>
-          </div>
-        </article>
-        <article class="pub" id="export">
-          <div class="y">2026</div>
-          <div>
-            <span class="tag">Статья</span>
-            <h3>Экспортная специализация государств ЕАЭС: оценка и перспективы до 2036 года</h3>
-            <p>Иманалиев Э. Т. Что пять стран Союза продают миру и насколько конкурируют друг с другом на внешних рынках. Индексы выявленных сравнительных преимуществ Балассы и сходства экспорта Фингера — Крейнина по данным BACI за 2021 и 2024 гг., предложения по экспортной политике и кооперации до 2036 г. В процессе публикации.</p>
-          </div>
-        </article>
-        <article class="pub" id="china">
-          <div class="y">2026</div>
-          <div>
-            <span class="tag">Раздел коллективного доклада</span>
-            <h3>Оценка диверсификации взаимных товарных потоков на основе анализа структуры экспорта ЕАЭС с КНР</h3>
-            <p>Иманалиев Э. Т. // Динамика и перспективы евразийской экономической интеграции: ЕАЭС и КНР, сопряжение с инициативой «Пояс и путь». Коллективный доклад, группа 3.1. Расчёты по данным UN Comtrade за 2019 и 2025 гг. В процессе публикации.</p>
-          </div>
-        </article>
-        <article class="pub" id="metals">
-          <div class="y">2026</div>
-          <div>
-            <span class="tag">Доклад</span>
-            <h3>Экспортный контроль Китая на редкоземельные металлы: последствия для глобального большинства и Запада</h3>
-            <p>XXVIII Международная научно-практическая конференция «Актуальные проблемы глобальной экономики», РУДН, 13–16 октября 2026 г. Главный вывод: в период шока импорт постоянных магнитов из Китая у стран Запада сократился почти вдвое, у глобального большинства — на пятую часть. Статья готовится к публикации.</p>
-            <p><a href="docs/imanaliev-konferenciya-meo-2026.pdf" target="_blank" rel="noopener">Сертификат участника, PDF</a></p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="projects">
-      <div class="sec-head">
-        <div><span class="num">05</span><h2>Проекты</h2></div>
-        <p>Собственные проекты и работа в команде.</p>
-      </div>
-      <div class="projects">
-        <article class="proj" id="aspekt">
-          <h3><img src="img/aspect-logo.svg" alt="Аспект" width="157" height="32" loading="lazy"></h3>
-          <div class="role">Капитан команды (CEO), бизнес-план и финансовая модель</div>
-          <p>Сервис помогает работодателям следить за сроками действия документов иностранных сотрудников. Я руководил командой, собирал данные, анализировал рынок и строил финансовую модель.</p>
-          <p>В декабре 2026 года мы получили диплом II степени на отборочном этапе конкурса стартап-проектов экономического факультета РУДН.</p>
-          <p><a href="docs/imanaliev-aspekt-rudn-2026.pdf" target="_blank" rel="noopener">Диплом РУДН, PDF</a> · <a href="docs/imanaliev-platinovyj-biznes-plan-aspekt.pdf" target="_blank" rel="noopener">«Платиновый бизнес-план», PDF</a></p>
-        </article>
-        <article class="proj" id="outstory">
-          <h3>Outstory</h3>
-          <div class="role">Основатель, проект закрыт</div>
-          <p>Магазин доставки оригинальных вещей из Китая. Собрал мини-приложение в Telegram для приёма и оформления заказов. Товары доставляли самолётом. Закрыл проект после изменений в законодательстве и прихода китайского маркетплейса в Россию.</p>
-          <p><a class="more" href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Разбор рисков проекта, финальный кейс онлайн-практики Альфа-Банка (PDF)</a></p>
-        </article>
-        <article class="proj" id="kenya">
-          <h3>Выход Т-Банка в Кению</h3>
-          <div class="role">Тимлид команды</div>
-          <p>Учебный проект по курсу «Теория и практика международного бизнеса»: B2B white-label SaaS через партнёрство с Equity Group Holdings. Вёл команду, сделал анализ рынка, модель выхода и финансовые расчёты, подготовил презентацию и защищал решение.</p>
-        </article>
-        <article class="proj" id="opinion">
-          <h3><a class="plink" href="https://t.me/mneniyeinvest" target="_blank" rel="noopener">«Мнение» ↗</a></h3>
-          <div class="role">Телеграм-канал об инвестициях</div>
-          <p>Веду канал, чтобы учиться. Когда письменно разбираю акции и компании, лучше понимаю, как устроен рынок.</p>
-        </article>
-        <article class="proj" id="sber">
-          <h3>LLM-агент для Sber AI Lab</h3>
-          <div class="role">Экономическая часть и данные</div>
-          <p>На весенней школе Сбера и ВШЭ наша команда защитила агента, который создаёт других агентов. Я отвечал за экономическую часть, сбор и очистку данных, подготовку признаков для модели.</p>
-          <p><a href="docs/imanaliev-sber-hse-spring-school.pdf" target="_blank" rel="noopener">Сертификат школы, PDF</a></p>
-        </article>
-      </div>
-    </section>
+<section class="hero" id="top" tabindex="-1">
+  <h1 class="unseen">Эрик Иманалиев, экономист</h1>
+  <div class="slot" aria-hidden="true"><svg data-word="ЭРИК ИМАНАЛИЕВ" viewBox="0 0 1312 378"><path d="M0 0L31.35 0C62.04 0 82.49 21.28 82.49 53.19L82.49 324.81C82.49 356.72 62.04 378 31.35 378L0 378L0 361.44L31.35 361.44C51.24 361.44 64.49 346.79 64.49 324.81L64.49 53.19C64.49 31.21 51.24 16.56 31.35 16.56L0 16.56ZM21.45 177.11h52.05v16.56h-52.05Z" transform="translate(0.0 0)"/><path d="M0 0h18v378h-18ZM0 0L18 0C52.57 0 75.62 23.97 75.62 59.93L75.62 157.42C75.62 193.38 52.57 217.35 18 217.35L0 217.35C0 217.35 0 217.35 0 217.35L0 0C0 0 0 0 0 0ZM18 16.56C18 16.56 18 16.56 18 16.56L18 200.79C18 200.79 18 200.79 18 200.79L18 200.79C41.77 200.79 57.62 183.44 57.62 157.42L57.62 59.93C57.62 33.91 41.77 16.56 18 16.56Z" transform="translate(97.5 0)"/><path d="M0 0h18v378h-18ZM67.93 0h18v378h-18ZM67.93 0L85.93 0L18 378L0 378Z" transform="translate(186.8 0)"/><path d="M0 0h18v378h-18ZM66.63 0L84.21 0L9.9 227.56L9.9 173.12ZM84.21 378L65.74 378L9.9 224.41L9.9 172.67Z" transform="translate(289.8 0)"/><path d="M0 0h18v378h-18ZM67.93 0h18v378h-18ZM67.93 0L85.93 0L18 378L0 378Z" transform="translate(432.4 0)"/><path d="M0 0h18v378h-18ZM88.56 0h18v378h-18ZM0 0L18 0L62.28 378L44.28 378ZM88.56 0L106.56 0L62.28 378L44.28 378Z" transform="translate(535.4 0)"/><path d="M37.36 0L55.45 0L18.09 378L0 378ZM37.36 0L55.45 0L92.81 378L74.72 378ZM20.93 249.48h50.95v15.57h-50.95Z" transform="translate(652.4 0)"/><path d="M0 0h18v378h-18ZM67.93 0h18v378h-18ZM9 177.11h67.93v16.56h-67.93Z" transform="translate(755.6 0)"/><path d="M37.36 0L55.45 0L18.09 378L0 378ZM37.36 0L55.45 0L92.81 378L74.72 378ZM20.93 249.48h50.95v15.57h-50.95Z" transform="translate(852.0 0)"/><path d="M33.93 0L52 0L18.07 378L0 378ZM33.93 0L52 0L85.93 378L67.86 378Z" transform="translate(948.5 0)"/><path d="M0 0h18v378h-18ZM67.93 0h18v378h-18ZM67.93 0L85.93 0L18 378L0 378Z" transform="translate(1044.9 0)"/><path d="M0 0h18v378h-18ZM0 0h70.46v16.56h-70.46ZM0 361.44h70.46v16.56h-70.46ZM9 175.3h54.42v16.56h-54.42Z" transform="translate(1147.9 0)"/><path d="M0 0h18v378h-18ZM0 0L18 0C52.27 0 75.12 23.76 75.12 59.41L75.12 130.64C75.12 166.29 52.27 190.05 18 190.05L0 190.05C0 190.05 0 190.05 0 190.05L0 0C0 0 0 0 0 0ZM18 16.56C18 16.56 18 16.56 18 16.56L18 173.49C18 173.49 18 173.49 18 173.49L18 173.49C41.47 173.49 57.12 156.35 57.12 130.64L57.12 59.41C57.12 33.7 41.47 16.56 18 16.56ZM0 173.49L18 173.49C55.67 173.49 80.78 199.61 80.78 238.78L80.78 312.71C80.78 351.89 55.67 378 18 378L0 378C0 378 0 378 0 378L0 173.49C0 173.49 0 173.49 0 173.49ZM18 190.05C18 190.05 18 190.05 18 190.05L18 361.44C18 361.44 18 361.44 18 361.44L18 361.44C44.87 361.44 62.78 341.95 62.78 312.71L62.78 238.78C62.78 209.54 44.87 190.05 18 190.05Z" transform="translate(1231.2 0)"/></svg></div>
+  <div class="hero-foot">
+    <p class="lede" data-rise>Строю финансовые модели <br>и считаю внешнюю торговлю</p>
+    <p class="law" data-rise>Ширина строки конечна. Если одна буква берёт больше, остальным достаётся меньше.</p>
   </div>
+</section>
 
-<section class="en" id="english" lang="en">
-  <div class="wrap">
-    <div>
-      <h2>In English</h2>
-      <p>I’m Erik Imanaliev, a second-year economics student at RUDN University in Moscow. I build financial models and study trade using BACI and UN Comtrade data. I want to pursue a career in analytics.</p>
-    </div>
-    <p>In 2026, I won the Analytical Groups category of the Gromyko Young Internationalists Contest and received a first-degree diploma at RUDN’s international student conference. I also placed second in Gazprombank’s case competition, earned a second-degree diploma with the Aspekt team at the university’s startup qualifying round and reached the national final of the “I am a Professional” economics olympiad. My GPA for 2025–26 was 5.0.</p>
+<section class="about" id="about" tabindex="-1">
+  <h2 class="lit">Учусь на втором курсе экономического факультета РУДН. Оцениваю рынки, собираю финансовые модели, сравниваю экспорт стран ЕАЭС. Хочу работать в аналитике.</h2>
+  <p data-rise>Средний балл 5,0 за 2025/26 учебный год. Английский&nbsp;B2. Сейчас прохожу программу «Таланты А7», направление «Финансы».</p>
+  <p data-rise><a class="link" href="docs/erik-imanaliev-cv.pdf" download>Резюме, PDF</a></p>
+</section>
+
+<section class="awards" id="awards" tabindex="-1" data-ground="night">
+  <div class="stage">
+    <h2>2026 год в 15 документах</h2>
+    <ol class="docs">
+      <li class="key" id="gromyko"><a href="docs/imanaliev-gromyko-winner-2026.pdf" target="_blank" rel="noopener"><img src="img/docs/gwin.webp" width="679" height="960" alt="Диплом победителя, Эрик Иманалиев. Конкурс молодых международников СНГ им. А. А. Громыко 2026"><span class="note"><b>Победа в конкурсе Громыко</b><span>Конкурс молодых международников СНГ имени А. А. Громыко, номинация «Аналитические группы», ноябрь 2026</span></span></a></li>
+      <li class="key" id="rudn"><a href="docs/imanaliev-diplom-1-stepeni-rudn-2026.pdf" target="_blank" rel="noopener"><img src="img/docs/rudn.webp" width="679" height="960" alt="Диплом I степени Иманалиева Эрика Тимуровича, конференция «Мировое хозяйство в XXI в.», РУДН"><span class="note"><b>Диплом I степени РУДН</b><span>Конкурс докладов, XI Международная студенческая конференция «Мировое хозяйство в XXI в.», май 2026</span></span></a></li>
+      <li class="key" id="mortgage"><a href="docs/imanaliev-gpb-case-2-mesto.pdf" target="_blank" rel="noopener"><img src="img/docs/gpb.webp" width="672" height="960" alt="Сертификат Иманалиева Эрика, 2 место в кейс-чемпионате Газпромбанка"><span class="note"><b>2-е место, Газпромбанк</b><span>Кейс-чемпионат. Идея ипотечного продукта и финансовая модель для него, октябрь 2026</span></span></a></li>
+      <li class="key" id="olympiad"><a href="docs/imanaliev-ya-professional-final.pdf" target="_blank" rel="noopener"><img src="img/docs/prof.webp" width="679" height="960" alt="Сертификат финалиста олимпиады «Я - профессионал», Иманалиев Эрик Тимурович"><span class="note"><b>Финал <span class="nb">«Я - профессионал»</span></b><span>Всероссийская олимпиада студентов, IX сезон, направление «Экономика», бакалавриат, апрель 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-aspekt-rudn-2026.pdf" target="_blank" rel="noopener"><img src="img/docs/aspekt.webp" width="1000" height="712" alt="Диплом II степени команды «Аспект»"><span class="note"><b>Диплом II степени в конкурсе стартап-проектов экономического факультета РУДН</b><span>Команда «Аспект», отборочный этап, декабрь 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-gromyko-2026.pdf" target="_blank" rel="noopener"><img src="img/docs/gfinal.webp" width="679" height="960" alt="Диплом финалиста конкурса имени А. А. Громыко"><span class="note"><b>Финал конкурса имени А. А. Громыко</b><span>Международная конференция о государствах постсоветского пространства, ноябрь 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-b1-msfo.pdf" target="_blank" rel="noopener"><img src="img/docs/msfo.webp" width="1000" height="692" alt="Сертификат Б1, курс МСФО"><span class="note"><b>Курс «Международные стандарты финансовой отчётности»</b><span>Компания Б1, октябрь и ноябрь 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-alfa-risk-management.pdf" target="_blank" rel="noopener"><img src="img/docs/alfa.webp" width="1000" height="708" alt="Сертификат онлайн-практики Альфа-Банка «Риск-менеджмент»"><span class="note"><b>Онлайн-практика Альфа-Банка «Риск-менеджмент»</b><span>Программа «Альфа Будущее», октябрь 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-konferenciya-meo-2026.pdf" target="_blank" rel="noopener"><img src="img/docs/meo.webp" width="1000" height="707" alt="Сертификат участника конференции «Актуальные проблемы глобальной экономики», РУДН"><span class="note"><b>Конференция «Актуальные проблемы глобальной экономики»</b><span>Сертификат участника XXVIII Международной научно-практической конференции РУДН, октябрь 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-platinovyj-biznes-plan-aspekt.pdf" target="_blank" rel="noopener"><img src="img/docs/platinum.webp" width="679" height="960" alt="Диплом конкурса «Платиновый бизнес-план», проект «Аспект»"><span class="note"><b>«Платиновый бизнес-план», проект «Аспект»</b><span>Региональный этап федерального конкурса ФАБА «ПлатинУМ», 4 место, май 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-biznes-diktant.pdf" target="_blank" rel="noopener"><img src="img/docs/diktant.webp" width="681" height="960" alt="Сертификат Предпринимательского диктанта им. А. С. Вишнякова"><span class="note"><b>Предпринимательский диктант им. А. С. Вишнякова</b><span>19 из 20 баллов, май 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-sber-hse-spring-school.pdf" target="_blank" rel="noopener"><img src="img/docs/sber.webp" width="678" height="960" alt="Сертификат весенней экономической школы Сбера и ВШЭ"><span class="note"><b>Весенняя экономическая школа Сбера и ВШЭ</b><span>Командное LLM-решение для Sber AI Lab, апрель 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-studrussia-gramota.pdf" target="_blank" rel="noopener"><img src="img/docs/stud.webp" width="675" height="960" alt="Почётная грамота СтудRussia"><span class="note"><b>Почётная грамота конкурса «СтудRussia»</b><span>Окружной этап (ЦФО), номинация «Будущее науки», МГЛУ, 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-shkola-1273-blagodarnost.pdf" target="_blank" rel="noopener"><img src="img/docs/school.webp" width="678" height="960" alt="Благодарность Иманалиеву Эрику Тимуровичу за мастер-класс, ГБОУ Школа №1273"><span class="note"><b>Благодарность ГБОУ Школа №1273</b><span>Мастер-класс и викторина для 10-х классов, X Фестиваль финансовой грамотности, 2026</span></span></a></li>
+      <li><a href="docs/imanaliev-f5-obnovlenie.pdf" target="_blank" rel="noopener"><img src="img/docs/f5.webp" width="1000" height="707" alt="Сертификат кейс-чемпионата F5. Обновление"><span class="note"><b>Кейс-чемпионат «F5. Обновление»</b><span>Отборочный этап всероссийского студенческого кейс-чемпионата, РУДН, 2026</span></span></a></li>
+    </ol>
+    <p class="hint" aria-hidden="true"></p>
   </div>
+</section>
+
+<section class="research" id="publications" tabindex="-1">
+  <h2 data-rise>Исследования</h2>
+  <div class="story">
+    <div class="steps">
+      <article id="sudan">
+        <h3>Нефть и оружие в Судане</h3>
+        <p>После раздела страны добыча нефти упала, и импорт оружия упал вместе с ней. Каждая точка на графике это один год.</p>
+        <p class="stat">r = +0,76, p = 0,003</p>
+      </article>
+      <article>
+        <h3>2024 год выбивается</h3>
+        <p>Добыча минимальная, а импорт оружия снова вырос. В статье объясняю это золотом, которое пришло на смену нефтяным доходам.</p>
+        <p class="stat">Без 2024 года r = +0,85</p>
+      </article>
+      <article>
+        <h3>Южный Судан</h3>
+        <p>Здесь знак перевернулся. В <span class="nb">2014-2019</span> годах добыча росла, а импорт оружия под эмбарго снизился до нуля. Выборка маленькая, поэтому вывод осторожный.</p>
+        <p class="stat">r = −0,49, p = 0,076</p>
+      </article>
+    </div>
+    <figure class="plot">
+      <svg viewBox="0 0 720 560" role="img" aria-label="Точечный график: добыча нефти и импорт оружия. В Судане в 2012-2024 годах зависимость положительная, r равно 0,76, без 2024 года 0,85. В Южном Судане в 2011-2024 годах отрицательная, r равно минус 0,49."><path class="axis" d="M58 26V494H704"/><text x="58.0" y="520" text-anchor="middle">0</text><text x="237.4" y="520" text-anchor="middle">50</text><text x="416.9" y="520" text-anchor="middle">100</text><text x="596.3" y="520" text-anchor="middle">150</text><text x="46" y="352.8" text-anchor="end">50</text><text x="46" y="206.5" text-anchor="end">100</text><text x="46" y="60.3" text-anchor="end">150</text><text x="704" y="544" text-anchor="end">Добыча нефти, тыс. баррелей в сутки</text><text x="70" y="34">Импорт оружия, TIV</text><circle class="ghost" cx="427.7" cy="145.9" r="7"/><circle class="ghost" cx="481.5" cy="40.6" r="7"/><circle class="ghost" cx="488.7" cy="289.3" r="7"/><circle class="ghost" cx="449.2" cy="96.2" r="7"/><circle class="ghost" cx="359.5" cy="172.3" r="7"/><circle class="ghost" cx="309.2" cy="301.0" r="7"/><circle class="ghost" cx="323.6" cy="391.6" r="7"/><circle class="ghost" cx="316.4" cy="435.5" r="7"/><circle class="ghost" cx="284.1" cy="494.0" r="7"/><circle class="ghost" cx="287.7" cy="494.0" r="7"/><circle class="ghost" cx="280.5" cy="485.2" r="7"/><circle class="ghost" cx="262.6" cy="476.4" r="7"/><circle class="ghost" cx="194.4" cy="347.8" r="7"/><circle class="ghost" cx="58.0" cy="303.9" r="7"/><circle class="ghost" cx="169.3" cy="488.1" r="7"/><circle class="ghost" cx="416.9" cy="456.0" r="7"/><circle class="ghost" cx="614.3" cy="374.1" r="7"/><circle class="ghost" cx="589.2" cy="438.4" r="7"/><circle class="ghost" cx="549.7" cy="470.6" r="7"/><circle class="ghost" cx="585.6" cy="494.0" r="7"/><circle class="ghost" cx="574.8" cy="494.0" r="7"/><circle class="ghost" cx="675.3" cy="494.0" r="7"/><circle class="ghost" cx="650.2" cy="494.0" r="7"/><circle class="ghost" cx="607.1" cy="470.6" r="7"/><circle class="ghost" cx="564.0" cy="464.8" r="7"/><circle class="ghost" cx="589.2" cy="494.0" r="7"/><circle class="ghost" cx="366.6" cy="494.0" r="7"/><path class="fit" d="M214.8 493.6L528.1 72.5" style="opacity:1"/><circle class="dot" data-year="2011" cx="58.0" cy="494.0" r="0"/><text class="yr" data-label="2011" x="72.0" y="499.0" style="opacity:0">2011</text><circle class="dot" data-year="2012" cx="427.7" cy="145.9" r="9"/><text class="yr" data-label="2012" x="441.7" y="150.9" style="opacity:0">2012</text><circle class="dot" data-year="2013" cx="481.5" cy="40.6" r="9"/><text class="yr" data-label="2013" x="495.5" y="45.6" style="opacity:1">2013</text><circle class="dot" data-year="2014" cx="488.7" cy="289.3" r="9"/><text class="yr" data-label="2014" x="502.7" y="294.3" style="opacity:0">2014</text><circle class="dot" data-year="2015" cx="449.2" cy="96.2" r="9"/><text class="yr" data-label="2015" x="463.2" y="101.2" style="opacity:0">2015</text><circle class="dot" data-year="2016" cx="359.5" cy="172.3" r="9"/><text class="yr" data-label="2016" x="373.5" y="177.3" style="opacity:1">2016</text><circle class="dot" data-year="2017" cx="309.2" cy="301.0" r="9"/><text class="yr" data-label="2017" x="323.2" y="306.0" style="opacity:0">2017</text><circle class="dot" data-year="2018" cx="323.6" cy="391.6" r="9"/><text class="yr" data-label="2018" x="337.6" y="396.6" style="opacity:0">2018</text><circle class="dot" data-year="2019" cx="316.4" cy="435.5" r="9"/><text class="yr" data-label="2019" x="330.4" y="440.5" style="opacity:0">2019</text><circle class="dot" data-year="2020" cx="284.1" cy="494.0" r="9"/><text class="yr" data-label="2020" x="298.1" y="499.0" style="opacity:0">2020</text><circle class="dot" data-year="2021" cx="287.7" cy="494.0" r="9"/><text class="yr" data-label="2021" x="301.7" y="499.0" style="opacity:0">2021</text><circle class="dot" data-year="2022" cx="280.5" cy="485.2" r="9"/><text class="yr" data-label="2022" x="294.5" y="490.2" style="opacity:0">2022</text><circle class="dot" data-year="2023" cx="262.6" cy="476.4" r="9"/><text class="yr" data-label="2023" x="276.6" y="481.4" style="opacity:0">2023</text><circle class="dot" data-year="2024" cx="194.4" cy="347.8" r="9"/><text class="yr" data-label="2024" x="208.4" y="352.8" style="opacity:1">2024</text><text class="r" x="70" y="88" style="opacity:1">r = +0,76</text><text class="who" x="71" y="114" style="opacity:1">Судан, 2012-2024</text></svg>
+      <figcaption>Добыча по данным EIA, импорт оружия в единицах TIV по данным SIPRI. Расчёты автора, точки взяты с рисунка 2 статьи.</figcaption>
+    </figure>
+  </div>
+  <p class="cite" data-rise>Иманалиев Э. Т., Крейденко Т. Ф. Экономические факторы геополитической дестабилизации Судана и Южного Судана // Мировое хозяйство в XXI в.: глобализация и регионализация. Материалы XI Международной студенческой научной конференции, 20 мая 2026 г. Ч. IV. М.: РУДН, 2026. <span class="nb">С. 290-293.</span> <a class="link" href="docs/imanaliev-sbornik-mirovoe-hozyajstvo-2026.pdf" target="_blank" rel="noopener">Статья, PDF</a></p>
+
+  <div class="works">
+    <article id="metals" data-rise>
+      <h3>Экспортный контроль Китая на редкоземельные металлы: последствия для глобального большинства и Запада</h3>
+      <p>В период шока импорт постоянных магнитов из Китая у стран Запада сократился почти вдвое, у глобального большинства на пятую часть.</p>
+      <p class="state">Доклад на XXVIII конференции РУДН, октябрь 2026. Статья готовится к публикации. <a class="link" href="docs/imanaliev-konferenciya-meo-2026.pdf" target="_blank" rel="noopener">Сертификат, PDF</a></p>
+    </article>
+    <article id="export" data-rise>
+      <h3>Экспортная специализация государств ЕАЭС: оценка и перспективы до 2036 года</h3>
+      <p>Что пять стран Союза продают миру и насколько конкурируют друг с другом. Индексы Балассы и Фингера-Крейнина по данным BACI.</p>
+      <p class="state">Статья, в процессе публикации</p>
+    </article>
+    <article id="china" data-rise>
+      <h3>Оценка диверсификации взаимных товарных потоков на основе анализа структуры экспорта ЕАЭС с КНР</h3>
+      <p>Расчёты по данным UN Comtrade за 2019 и 2025 годы.</p>
+      <p class="state">Раздел коллективного доклада «Динамика и перспективы евразийской экономической интеграции», в процессе публикации</p>
+    </article>
+  </div>
+</section>
+
+<section class="projects" id="projects" tabindex="-1">
+  <h2 data-rise>Проекты</h2>
+  <div class="scene">
+    <div class="texts">
+      <article id="aspekt">
+        <h3>Аспект</h3>
+        <p class="role-line">Капитан команды</p>
+        <p>Сервис помогает работодателям следить за сроками действия документов иностранных сотрудников. Я руководил командой, анализировал рынок и строил финансовую модель. В декабре 2026 года мы получили диплом II степени на отборочном этапе конкурса стартап-проектов РУДН.</p>
+        <p><a class="link" href="docs/imanaliev-aspekt-rudn-2026.pdf" target="_blank" rel="noopener">Диплом, PDF</a> <a class="link" href="docs/imanaliev-platinovyj-biznes-plan-aspekt.pdf" target="_blank" rel="noopener">«Платиновый бизнес-план», PDF</a></p>
+      </article>
+      <article id="kenya">
+        <h3>Выход <span class="nb">Т-Банка</span> в Кению</h3>
+        <p class="role-line">Тимлид команды</p>
+        <p>Учебный проект по международному бизнесу, white-label сервис через партнёрство с Equity Group Holdings. Вёл команду, сделал анализ рынка, модель выхода и финансовые расчёты, защищал решение.</p>
+      </article>
+      <article id="outstory">
+        <h3>Outstory</h3>
+        <p class="role-line">Основатель, проект закрыт</p>
+        <p>Магазин доставки оригинальных вещей из Китая с мини-приложением в Telegram. Товары летели самолётом. Закрыл проект после изменений в законодательстве и прихода китайского маркетплейса в Россию.</p>
+        <p><a class="link" href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Разбор рисков, PDF</a></p>
+      </article>
+      <article id="sber">
+        <h3>LLM-агент для Sber AI Lab</h3>
+        <p class="role-line">Экономическая часть и данные</p>
+        <p>Агент, который создаёт других агентов. На весенней школе Сбера и ВШЭ наша команда защитила его, а я отвечал за экономическую часть, сбор и очистку данных, признаки для модели.</p>
+        <p><a class="link" href="docs/imanaliev-sber-hse-spring-school.pdf" target="_blank" rel="noopener">Сертификат, PDF</a></p>
+      </article>
+      <article id="opinion">
+        <h3>Мнение</h3>
+        <p class="role-line">Телеграм-канал об инвестициях</p>
+        <p>Веду канал, чтобы учиться. Когда письменно разбираю акции и компании, лучше понимаю, как устроен рынок.</p>
+        <p><a class="link" href="https://t.me/mneniyeinvest" target="_blank" rel="noopener">Открыть канал</a></p>
+      </article>
+    </div>
+    <div class="thread" aria-hidden="true"><svg viewBox="0 0 600 600"><path pathLength="1"></path></svg></div>
+  </div>
+</section>
+
+<section class="life" id="experience" tabindex="-1">
+  <div>
+    <h2 data-rise>Опыт</h2>
+    <article data-rise>
+      <h3>«Таланты А7»</h3>
+      <p class="role-line">Координатор и участник, <span class="nb">с ноября 2026</span></p>
+      <p>Прохожу обучение на роль бизнес-аналитика. Параллельно набираю студентов в программу и провожу с кандидатами собеседования.</p>
+    </article>
+    <article data-rise>
+      <h3>Альфа-Банк, «Альфа Будущее»</h3>
+      <p class="role-line">Онлайн-практика «Риск-менеджмент», октябрь 2026</p>
+      <p>В финальном кейсе разобрал риски своего проекта Outstory и предложил меры для каждого из них. <a class="link" href="docs/imanaliev-outstory-risk-management.pdf" target="_blank" rel="noopener">Кейс, PDF</a></p>
+    </article>
+  </div>
+  <div id="skills" tabindex="-1">
+    <h2 data-rise>Навыки</h2>
+    <dl>
+      <div data-rise><dt>Финансовые модели</dt><dd>«Аспект», <span class="nb">Т-Банк</span> в Кении, ипотечный продукт для Газпромбанка</dd></div>
+      <div data-rise><dt>Анализ данных</dt><dd>UN Comtrade и BACI, индексы RCA, HHI, Фингера-Крейнина, корреляции</dd></div>
+      <div data-rise><dt>Анализ рисков</dt><dd>Поставки, курс юаня, законодательство</dd></div>
+      <div data-rise><dt>Excel</dt><dd>Продвинутый уровень, сводные таблицы, ИНДЕКС и ПОИСКПОЗ, СУММЕСЛИМН</dd></div>
+      <div data-rise><dt>SQL</dt><dd>PostgreSQL, курс Яндекс Практикума</dd></div>
+      <div data-rise><dt>МСФО</dt><dd>Практический курс компании Б1</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="english" id="english" lang="en" tabindex="-1">
+  <h2 data-rise>In English</h2>
+  <p data-rise>I’m Erik Imanaliev, a second-year economics student at RUDN University in Moscow. I build financial models and study trade using BACI and UN Comtrade data. I want to pursue a career in analytics.</p>
+  <p data-rise>In 2026, I won the Analytical Groups category of the Gromyko Young Internationalists Contest and received a first-degree diploma at RUDN’s international student conference. I also placed second in Gazprombank’s case competition, earned a second-degree diploma with the Aspekt team at the university’s startup qualifying round and reached the national final of the “I am a Professional” economics olympiad. My GPA for 2025/26 was 5.0.</p>
 </section>
 </main>
 
-<footer id="contacts">
-  <div class="wrap">
-    <div class="foot-head">
-      <h2>Связаться</h2>
-      <a class="to-top" href="#top" aria-label="В начало страницы"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
-    <div class="contact-list">
-      <a href="mailto:erikimanaliev14@gmail.com"><span>Почта</span>erikimanaliev14@gmail.com <svg aria-hidden="true"><use href="#out"/></svg></a>
-      <a href="https://t.me/erikimanaliev" target="_blank" rel="noopener"><span>Telegram</span>@erikimanaliev <svg aria-hidden="true"><use href="#out"/></svg></a>
-    </div>
-    <div class="copyright"><span>© 2026 Иманалиев Эрик Тимурович</span><span lang="en">Imanaliev Erik Timurovich</span></div>
-  </div>
+<footer class="contacts" id="contacts" tabindex="-1" data-ground="night">
+  <h2 class="unseen">Контакты</h2>
+  <a class="write" href="mailto:erikimanaliev14@gmail.com" aria-label="Написать на erikimanaliev14@gmail.com"><svg data-word="НАПИСАТЬ" aria-hidden="true" viewBox="0 0 1312 346"><path d="M0 0h18.6v346h-18.6ZM138.8 0h18.6v346h-18.6ZM9.3 161.16h138.8v17.11h-138.8Z" transform="translate(0.0 0)"/><path d="M75.48 0L94.51 0L19.03 346L0 346ZM75.48 0L94.51 0L169.99 346L150.95 346ZM33.31 228.36h103.36v16.09h-103.36Z" transform="translate(168.2 0)"/><path d="M0 0h18.6v346h-18.6ZM135.65 0h18.6v346h-18.6ZM9.3 0h135.65v17.11h-135.65Z" transform="translate(348.9 0)"/><path d="M0 0h18.6v346h-18.6ZM138.8 0h18.6v346h-18.6ZM138.56 0L157.4 0L18.83 346L0 346Z" transform="translate(520.9 0)"/><path d="M89.78 0L144.8 0L144.8 17.11L89.78 17.11C47.07 17.11 18.6 47.62 18.6 93.37L18.6 252.63C18.6 298.38 47.07 328.89 89.78 328.89L144.8 328.89L144.8 346L89.78 346C35.91 346 0 308.65 0 252.63L0 93.37C0 37.35 35.91 0 89.78 0Z" transform="translate(693.7 0)"/><path d="M75.48 0L94.51 0L19.03 346L0 346ZM75.48 0L94.51 0L169.99 346L150.95 346ZM33.31 228.36h103.36v16.09h-103.36Z" transform="translate(844.9 0)"/><path d="M0 0h144.8v17.11h-144.8ZM63.1 0h18.6v346h-18.6Z" transform="translate(1019.9 0)"/><path d="M0 0h18.6v346h-18.6ZM0 148.78L36.75 148.78C95.92 148.78 135.36 188.22 135.36 247.39L135.36 247.39C135.36 306.56 95.92 346 36.75 346L0 346C0 346 0 346 0 346L0 148.78C0 148.78 0 148.78 0 148.78ZM18.6 165.89C18.6 165.89 18.6 165.89 18.6 165.89L18.6 328.89C18.6 328.89 18.6 328.89 18.6 328.89L35.26 328.89C84.16 328.89 116.76 296.29 116.76 247.39L116.76 247.39C116.76 198.49 84.16 165.89 35.26 165.89Z" transform="translate(1176.6 0)"/></svg></a>
+  <p class="ways"><a class="link" href="mailto:erikimanaliev14@gmail.com">erikimanaliev14@gmail.com</a> <a class="link" href="https://t.me/erikimanaliev" target="_blank" rel="noopener">Telegram, @erikimanaliev</a> <a class="link" href="docs/erik-imanaliev-cv.pdf" download>Резюме, PDF</a></p>
+  <p class="sign">© 2026 Иманалиев Эрик Тимурович <span lang="en">Imanaliev Erik Timurovich</span></p>
 </footer>
 
-<dialog id="detail" aria-labelledby="detail-title">
-  <button class="close" type="button" aria-label="Закрыть" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
-  <div class="poster"></div>
-  <div class="description"></div>
+<p class="toast" role="status"></p>
+
+<dialog class="viewer" aria-label="Документ">
+  <button type="button" class="close">Закрыть</button>
+  <img alt="">
+  <div class="about-doc"><p class="title"></p><p class="details"></p><p><a class="link" target="_blank" rel="noopener">Открыть PDF</a></p></div>
+</dialog>
+
+<dialog class="menu" aria-label="Разделы сайта">
+  <button type="button" class="close">Закрыть</button>
+  <ul>
+    <li><a href="#about">Обо мне</a></li>
+    <li><a href="#awards">Награды</a></li>
+    <li><a href="#publications">Исследования</a></li>
+    <li><a href="#projects">Проекты</a></li>
+    <li><a href="#experience">Опыт</a></li>
+    <li><a href="#english" lang="en">In English</a></li>
+    <li><a href="#contacts">Контакты</a></li>
+  </ul>
 </dialog>
 </body>
 </html>
