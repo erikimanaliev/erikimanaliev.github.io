@@ -75,7 +75,7 @@ export function outline(points, till = Infinity, taper = 1) {
 /* Поля ленты внутри рисунка высотой H. */
 export function frame(H, small) {
   const most = small ? 34 : Math.min(74, H * .15);
-  return { most, top: most + (small ? 6 : 10), low: H - most * .55 - 8 };
+  return { most, top: most + (small ? 16 : 10), low: H - most * .55 - 8 };
 }
 
 /* Без сценариев страница показывает готовую ленту по Судану. */
