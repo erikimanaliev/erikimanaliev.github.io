@@ -286,21 +286,37 @@ html:has(dialog[open]) { overflow: hidden }
 
 /* ---------- Телефон и узкий планшет ---------- */
 @media (max-width: 899px) {
-  :root { --bar: 60px }
+  :root { --bar: 60px; --tall: min(59svh, 100svh - var(--bar) - 236px); --fade: .9s cubic-bezier(.4, 0, .3, 1); --flip: .18s linear .32s }
+
+  /* День и ночь: чёрное лежит под страницей отдельным слоем и проявляется целиком на видеокарте, буквы меняют цвет посередине. */
+  :root.night { --bg: var(--night); --fg: var(--on-night); --soft: var(--mut-night) }
+  .ready body, .about .link, .cap span, .corr b, .ways span, .sign, .turning .tabs button { transition: color var(--flip) }
+  .js :is(.about p, .tale, .corr, .english p)[data-rise].in { transition: opacity 1s var(--out) var(--late, 0s), transform 1.2s var(--out) var(--late, 0s), color var(--flip) }
+  .ready :is(.bar, .hero-foot), .ready :is(.bar, .hero-foot)::before { transition: background-color var(--fade) }
+  body { background: var(--paper) }
+  .deep body { background: var(--night) }
+  .js body::before { content: ""; position: fixed; z-index: -1; inset: -30vh 0 auto; height: 20vh; transform: scaleY(8); transform-origin: 0 0; background: linear-gradient(var(--night), var(--night)); opacity: 0; will-change: opacity; pointer-events: none }
+  .ready body::before { transition: opacity var(--fade) }
+  .night body::before { opacity: 1 }
+
   p { text-wrap: wrap }
-  .bar { font-size: 15px }
-  /* Под строкой плотный фон, растворяется только край: иначе из-под неё торчат обрезки текста. */
-  .bar::before { inset: 0 0 -16px; background: linear-gradient(var(--bg) calc(100% - 16px), transparent) }
+  /* Фон у шапки свой и сплошной: им же Safari красит полосу с часами. Растворяется только нижний край. */
+  .bar { font-size: 15px; background-color: var(--bg) }
+  .bar::before { inset: 100% 0 auto; height: 16px; background: var(--bg); -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent) }
   .bar nav { display: none }
-  .role { white-space: nowrap; font-size: clamp(13px, 3.9vw, 15px) }
-  .docked .role { display: none }
-  .mail { margin-left: auto }
-  .bar:not(.docked) .mail { display: none }
-  .bar:not(.docked) .open-menu { margin-left: auto }
+  .role { position: absolute; left: var(--m); white-space: nowrap; font-size: clamp(13px, 3.9vw, 15px); transition: opacity .3s ease .1s, transform .5s var(--out) .1s }
+  .docked .role { visibility: visible; opacity: 0; transform: translateY(-10px); transition: opacity .16s ease, transform .3s ease }
+  .mail { margin-left: auto; transition: opacity .3s ease .1s, visibility 0s }
+  .bar:not(.docked) .mail { opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s .16s }
   .open-menu { display: inline-flex }
   .home { width: 170px }
 
-  .slot { margin-top: calc(var(--bar) + 12px); height: min(59svh, 100svh - var(--bar) - 232px) }
+  /* Имя лежит под текстом: если страницу бросили очень быстро, подпись проезжает поверх букв, а не сквозь них. */
+  .name.under { z-index: 5 }
+  .hero { padding-bottom: 0 }
+  .slot { margin-top: calc(var(--bar) + 16px); height: var(--tall) }
+  .hero-foot { position: relative; z-index: 10; padding-bottom: clamp(26px, 5vh, 54px); background: var(--bg) }
+  .hero-foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 28px; background: var(--bg); -webkit-mask: linear-gradient(transparent, #000); mask: linear-gradient(transparent, #000) }
   .lede { font-size: clamp(20px, 6.1vw, 32px) }
   .about { padding-block: 12vh 10vh }
 
@@ -357,8 +373,9 @@ html:has(dialog[open]) { overflow: hidden }
 }
 /* Телефон лежит на боку: высоты мало, зато есть место рядом. */
 @media (max-width: 899px) and (orientation: landscape) {
-  .hero { min-height: 0; padding-bottom: 22px }
-  .slot { margin-top: calc(var(--bar) + 6px); height: calc(100svh - var(--bar) - 104px) }
+  :root { --tall: calc(100svh - var(--bar) - 112px) }
+  .hero { min-height: 0 }
+  .hero-foot { padding-bottom: 22px }
   .lede { font-size: clamp(17px, 2.9vw, 24px) }
   .lede br { display: none }
   .scene { display: grid; grid-template-columns: minmax(0, 1fr) 38vw; column-gap: 32px }

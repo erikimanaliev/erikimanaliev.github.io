@@ -47,9 +47,12 @@ let frame = 0, last = 0;
 function tick(now) {
   const dt = clamp((now - last) / 1000, .001, .04);
   last = now;
-  frame = 0;
-  for (const scene of [...running]) if (!scene.step(dt, now)) running.delete(scene);
-  if (running.size) frame = requestAnimationFrame(tick);
+  /* Сцены будят друг друга прямо во время кадра. Следующий кадр всё равно заказывается один раз, иначе время пойдёт вдвое быстрее. */
+  try {
+    for (const scene of [...running]) if (!scene.step(dt, now)) running.delete(scene);
+  } finally {
+    frame = running.size ? requestAnimationFrame(tick) : 0;
+  }
 }
 function wake(scene) {
   running.add(scene);
@@ -96,7 +99,7 @@ const heatUp = (base, accent, t) => {
   const [, , from] = hsl(base), [h, s, to] = hsl(accent);
   return `hsl(${h.toFixed(0)} ${(s * Math.min(1, t * 4) * 100).toFixed(1)}% ${(mix(from, to, t) * 100).toFixed(1)}%)`;
 };
-const ground = { k: -1, zones: [], mood: new Spring(0, .5) };
+const ground = { k: -1, zones: [] };
 ground.read = function () {
   const style = getComputedStyle(root);
   for (const name of ['paper', 'ink', 'mut', 'night', 'on-night', 'mut-night', 'accent']) {
@@ -114,13 +117,7 @@ ground.measure = function () {
 };
 ground.scrolled = function () {
   const y = scrollY, v = innerHeight;
-  if (narrow()) {
-    /* Палец останавливает страницу где угодно, поэтому на телефоне цвет не зависает серым посередине, а доходит до конца сам. */
-    this.mood.to = this.zones.some(([a, b, end]) => y + v * .6 > a && (end || y + v * .4 < b)) ? 1 : 0;
-    if (this.k < 0) this.mood.jump(this.mood.to);
-    this.paint(this.mood.x);
-    return wake(this);
-  }
+  if (narrow()) return this.dusk(this.zones.some(([a, b, end]) => y + v * .74 > a && (end || y + v * .56 < b)));
   let k = 0;
   for (const [a, b, end] of this.zones) {
     const enter = smooth(clamp((y + v * .8 - a) / (v * .5)));
@@ -129,15 +126,44 @@ ground.scrolled = function () {
   }
   this.paint(k);
 };
+/* Палец останавливает страницу где угодно, поэтому на телефоне цвет не зависает серым посередине: здесь только решается,
+   ночь или день, а переход целиком проигрывает стиль. Он не ждёт сценарий и потому не дёргается. */
+ground.dusk = function (dark) {
+  if (dark === this.dark) return;
+  const first = this.dark === undefined;
+  this.dark = dark;
+  for (const name of ['--bg', '--fg', '--soft']) root.style.removeProperty(name);
+  root.classList.toggle('night', dark);
+  /* Свой фон страницы чернеет, когда чёрный слой уже закрыл экран, и белеет до того, как слой начал таять. */
+  root.classList.toggle('deep', dark && first);
+  root.classList.toggle('turning', !first);
+  $('meta[name="theme-color"]').content = css(tone[dark ? 'night' : 'paper']);
+  this.clock = first ? 0 : 1;
+  wake(this);
+};
+/* Оранжевый в буквах смешивается с цветом текста, поэтому, пока тот меняется, буквы спрашивают его у стиля. */
 ground.step = function (dt) {
   if (!narrow()) return false;
-  const live = this.mood.step(dt);
-  this.paint(this.mood.x);
-  return live;
+  const was = String(this.fg), now = (this.clock -= dt) > 0 && getComputedStyle(document.body).color.match(/^rgba?\((\d+)\D+(\d+)\D+(\d+)/);
+  this.fg = now ? now.slice(1).map(Number) : tone[this.dark ? 'on-night' : 'ink'];
+  if (String(this.fg) !== was) {
+    wake(name);
+    wake(write);
+  }
+  return this.clock > 0;
 };
+document.body.addEventListener('transitionend', event => {
+  if (event.target !== document.body || event.pseudoElement !== '::before') return;
+  root.classList.toggle('deep', !!ground.dark);
+  root.classList.remove('turning');
+});
 ground.paint = function (k) {
-  if (k === this.k || (Math.abs(k - this.k) < .002 && k > 0 && k < 1)) return;
+  if (Math.abs(k - this.k) < .002) return;
   this.k = k;
+  if (this.dark !== undefined) {
+    this.dark = undefined;
+    root.classList.remove('night', 'deep', 'turning');
+  }
   const text = smooth(clamp((k - .32) / .3));
   this.fg = blend(tone.ink, tone['on-night'], text);
   root.style.setProperty('--bg', css(blend(tone.paper, tone.night, k)));
@@ -191,7 +217,9 @@ class Row {
 
 /* ---------- Имя: первый экран, а при прокрутке логотип в шапке ---------- */
 const bar = $('.bar'), slot = $('.slot'), home = $('.home');
-const name = { svg: $('.name'), rows: [], u: null, wave: null, e: 0, waves: 0 };
+/* Пока Safari на айфоне прячет свои панели, о прокрутке он сообщает раз в десятую долю секунды. Поэтому на телефоне имя идёт
+   не за самой прокруткой, а за пружиной pos, и та, зная скорость пальца, забегает чуть вперёд. Рывков нет, отставания почти тоже. */
+const name = { svg: $('.name'), rows: [], u: null, wave: null, e: 0, waves: 0, pos: new Spring(0, .3), seen: 0, told: 0, pace: 0 };
 name.measure = function () {
   const small = narrow(), two = small && innerWidth < innerHeight;
   if (small !== this.small || two !== this.two) {
@@ -204,16 +232,38 @@ name.measure = function () {
   this.W = slot.clientWidth;
   this.x = slot.getBoundingClientRect().left;
   this.s = this.W * (two ? .0205 : .0136);
-  this.pin = bar.offsetHeight + 8;
+  this.pin = bar.offsetHeight + (small ? 16 : 8);
   this.flat = small ? 26 : 44;
-  this.run = small ? 140 : 240;
+  this.run = small ? 110 : 240;
   this.dock = two ? { w: 138, h: 15, s: 1.9 } : small ? { w: 206, h: 15, s: 1.9 } : { w: 232, h: 16, s: 2 };
   this.dock.y = (bar.offsetHeight - this.dock.h) / 2;
   const top = pageTop(slot), H = slot.clientHeight, gap = clamp(H * .04, 12, 22);
   this.rest = two
     ? [[top, (H - gap) * .42], [top + (H - gap) * .42 + gap, (H - gap) * .58]]
     : [[top, H]];
+  this.seen = Math.max(0, scrollY);
+  this.pace = 0;
+  /* Дальше этой прокрутки имя уже логотип и больше не меняется. */
+  this.far = this.rest.at(-1)[0] + this.rest.at(-1)[1] - this.pin + this.run;
+  this.pos.jump(Math.min(this.seen, this.far));
+  this.key = '';
   wake(this);
+};
+name.scrolled = function () {
+  const y = Math.max(0, scrollY), now = performance.now(), gap = (now - this.told) / 1000;
+  if (y !== this.seen) {
+    const pace = gap < .25 ? (y - this.seen) / Math.max(gap, .008) : 0;
+    this.pace = mix(pace, this.pace, Math.exp(-gap / .07));
+    this.seen = y;
+    this.told = now;
+  }
+  wake(this);
+};
+name.follow = function (dt) {
+  if (!this.small || calm.matches) return !!this.pos.jump(this.seen);
+  const quiet = (performance.now() - this.told) / 1000 - .13, pace = this.pace * Math.exp(-Math.max(0, quiet) / .05);
+  this.pos.to = Math.min(this.seen + clamp(pace * .1, 0, 100), this.far);
+  return this.pos.step(dt) || (pace > 5 && this.pos.to < this.far);
 };
 name.aim = function () {
   const lead = this.rows.length - 1;
@@ -221,14 +271,14 @@ name.aim = function () {
     if (this.e > .6) return row.aim(i === lead ? this.home : null, .8);
     if (this.wave != null) return row.aim(this.wave, .85);
     if (this.u != null) return row.aim(this.u, 1);
-    if (!mouse.matches && !calm.matches) return row.aim(mix(-.6, 1.25, clamp(scrollY / (innerHeight * .62) - i * .12)), .9);
+    if (!mouse.matches && !calm.matches) return row.aim(mix(-.6, 1.25, clamp(this.pos.x / (tall() * .62) - i * .12)), .9);
     row.aim(null);
   });
 };
 name.step = function (dt) {
-  const y = Math.max(0, scrollY), { pin, dock, W } = this, still = calm.matches;
+  let live = this.follow(dt);
+  const y = this.pos.x, { pin, dock, W } = this, still = calm.matches;
   const stroke = h => Math.min(this.s, h * .26 + this.s * .1);
-  let live = false;
   if (this.wave != null) {
     this.clock += dt;
     const t = clamp(this.clock / 2.1);
@@ -241,6 +291,9 @@ name.step = function (dt) {
   this.e = still ? +(left < this.flat) : smooth(clamp((this.flat - left) / this.run));
   this.aim();
   for (const row of this.rows) live = row.move(dt) || live;
+  const key = live ? '' : `${y} ${ground.fg}`;
+  if (key && key === this.key) return false;
+  this.key = key;
 
   this.rows.forEach((row, i) => {
     const [rest, high] = this.rest[i];
@@ -255,11 +308,13 @@ name.step = function (dt) {
     this.bottom = top + tall;
     row.draw(this.x, mix(top, dock.y, e), scaleTo(W, dock.w, e), scaleTo(still ? high : tall, dock.h, e), scaleTo(stroke(tall), dock.s, e));
   });
-  const docked = this.e > .3;
+  const docked = this.e > (this.small ? .04 : .3), over = !this.small || this.e > 0;
   if (docked !== this.docked) {
     this.docked = docked;
     bar.classList.toggle('docked', docked);
   }
+  /* Большое имя лежит под страницей, логотип над шапкой. */
+  if (over !== this.over) this.svg.classList.toggle('under', !(this.over = over));
   return live;
 };
 name.play = function () {
@@ -297,7 +352,7 @@ setInterval(() => {
 }, 7000);
 
 /* ---------- Слова проявляются по ходу чтения ---------- */
-const lit = { node: $('.lit') };
+const lit = { node: $('.lit'), pos: new Spring(0, .5) };
 lit.node.replaceChildren(...lit.node.textContent.trim().split(' ').flatMap((word, i) => {
   const span = document.createElement('span');
   span.textContent = word;
@@ -307,9 +362,22 @@ lit.words = $$('span', lit.node);
 lit.scrolled = function () {
   const box = this.node.getBoundingClientRect(), v = innerHeight;
   if (!calm.matches && (box.top > v || box.bottom < -v)) return;
-  const n = this.words.length;
   const p = calm.matches ? 1 : clamp((v * .84 - box.top) / (box.height + v * .22));
-  this.words.forEach((word, i) => { word.style.opacity = mix(.14, 1, smooth(clamp((p * (n + 5) - i) / 5))).toFixed(3); });
+  if (!narrow()) return this.paint(p);
+  this.pos.to = p;
+  wake(this);
+};
+lit.step = function (dt) {
+  const live = this.pos.step(dt);
+  this.paint(this.pos.x);
+  return live;
+};
+lit.paint = function (p) {
+  const n = this.words.length;
+  this.words.forEach((word, i) => {
+    const seen = mix(.14, 1, smooth(clamp((p * (n + 5) - i) / 5))).toFixed(3);
+    if (word.seen !== seen) word.style.opacity = word.seen = seen;
+  });
 };
 
 /* ---------- Дипломы: ширина ряда одна на всех, открытый документ берёт место у соседей ---------- */
@@ -874,8 +942,10 @@ thread.draw = function () {
 thread.step = function (dt) {
   if (narrow()) {
     const live = [this.pos.step(dt), this.ink.step(dt)].includes(true), i = Math.min(Math.floor(this.pos.x), this.shapes.length - 1);
+    const key = `${this.pos.x} ${this.ink.x}`;
     this.bend = this.speed = null;
-    this.mould(i, i < this.shapes.length - 1 ? this.pos.x - i : 0, this.ink.x > .996 ? 1 : this.ink.x);
+    if (key !== this.key) this.mould(i, i < this.shapes.length - 1 ? this.pos.x - i : 0, this.ink.x > .996 ? 1 : this.ink.x);
+    this.key = key;
     return live;
   }
   const { points, at } = this;
@@ -1036,7 +1106,7 @@ const scrolled = () => {
   thread.scrolled();
   write.scrolled();
   places.scrolled();
-  wake(name);
+  name.scrolled();
 };
 measure();
 root.classList.add('ready');
